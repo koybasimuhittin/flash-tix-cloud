@@ -120,6 +120,12 @@ variable "hpa_cpu_target" {
   default     = 70
 }
 
+variable "readiness_probes" {
+  description = "false removes the API pods' startup + readiness probes (experiment E8)."
+  type        = bool
+  default     = true
+}
+
 variable "monolith" {
   description = "Route every API through the monolith Deployment (experiment E7)."
   type        = bool

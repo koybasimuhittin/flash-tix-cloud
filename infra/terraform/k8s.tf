@@ -73,6 +73,30 @@ resource "local_file" "k8s_hpa_target" {
   EOT
 }
 
+# Experiment E8: without startup + readiness probes a new API pod gets traffic as soon as its
+# container starts. With probes on, the patch is a no-op "test" (kustomize needs a patch file).
+locals {
+  probes_on  = <<-EOT
+    - op: test
+      path: /kind
+      value: Deployment
+  EOT
+  probes_off = <<-EOT
+    - op: remove
+      path: /spec/template/spec/containers/0/startupProbe
+    - op: remove
+      path: /spec/template/spec/containers/0/readinessProbe
+  EOT
+}
+
+resource "local_file" "k8s_probes" {
+  for_each = toset(["gke", "gke-monolith"])
+
+  filename        = "${path.module}/../k8s/overlays/${each.key}/generated/probes.yaml"
+  file_permission = "0644"
+  content         = var.readiness_probes ? local.probes_on : local.probes_off
+}
+
 resource "local_sensitive_file" "jwt_private" {
   filename        = "${local.k8s_generated}/jwt_private.pem"
   file_permission = "0600"

@@ -9,6 +9,8 @@ resources:
 patches:
   - path: generated/hpa-target.yaml # rendered by Terraform, like ../gke/generated/
     target: {kind: HorizontalPodAutoscaler, name: monolith}
+  - path: generated/probes.yaml
+    target: {kind: Deployment, name: monolith}
   # The three services' Services stay (harmless without pods); their pods and HPAs go.
   - patch: |-
       $patch: delete
