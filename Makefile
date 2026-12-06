@@ -73,3 +73,23 @@ lint: ## Lint and check formatting
 fmt: ## Auto-fix lint issues and format
 	$(PY) -m ruff check --fix .
 	$(PY) -m ruff format .
+
+# ── Cloud (Google Cloud; see docs/cloud-runbook.md) ─────────────────────────
+TF_DIR := infra/terraform
+# Terraform authenticates with the signed-in gcloud user's token, so
+# `gcloud auth application-default login` is optional.
+TF = GOOGLE_OAUTH_ACCESS_TOKEN="$$(gcloud auth print-access-token)" terraform -chdir=$(TF_DIR)
+TF_STATE_BUCKET ?= $(shell gcloud config get-value project 2>/dev/null)-tfstate
+
+.PHONY: tf-init tf-plan tf-apply tf-fmt
+tf-init: ## Terraform init against the shared GCS state bucket (<project>-tfstate)
+	$(TF) init -backend-config="bucket=$(TF_STATE_BUCKET)"
+
+tf-plan: ## Terraform plan (reads infra/terraform/terraform.tfvars)
+	$(TF) plan
+
+tf-apply: ## Terraform apply
+	$(TF) apply
+
+tf-fmt: ## Format Terraform files
+	terraform -chdir=$(TF_DIR) fmt -recursive

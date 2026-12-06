@@ -63,9 +63,35 @@ gcloud config set project <project-id>
 
 - Upgrading to a full account would lift both limits and keep the remaining credit, but spend beyond the credit then goes to the card. This project stays on the trial.
 
-## 3. Terraform (*planned*)
+### Quotas read on 2026-12-06 (project `flashtix-cmpe48a`)
 
-State lives in `gs://<project>-tfstate`, shared by both teammates. The first apply creates the **budget alerts (25 / 50 / 75 / 90 % of $300)** before anything billable.
+| Quota | Limit | Note |
+|---|---|---|
+| `CPUS` (us-central1) | 200 | |
+| `E2_CPUS` (us-central1) | 24 | |
+| `CPUS_ALL_REGIONS` | 32 | The trial terms' 8-core cap is stricter than any quota, and we stay under it. |
+| `PREEMPTIBLE_CPUS` (us-central1) | 0 | So Spot VMs count against the normal `CPUS` quota. |
+| `IN_USE_ADDRESSES` (us-central1) | 8 | We need about 5 (2 nodes, Locust VM, LB, NAT). |
+| `SSD_TOTAL_GB` (us-central1) | 500 | We use pd-standard, which doesn't count here. |
+| `NETWORKS` | 5 (1 used by `default`) | |
+
+## 3. Terraform
+
+```bash
+cp infra/terraform/terraform.tfvars.example infra/terraform/terraform.tfvars   # fill in project + billing account
+make tf-init     # shared state in gs://<project>-tfstate
+make tf-plan
+make tf-apply
+```
+
+- The `make` targets pass `gcloud auth print-access-token` to Terraform, so `gcloud auth login` is enough. Application-default credentials are optional.
+- State lives in `gs://<project>-tfstate` (versioned), shared by both teammates.
+- **Budget alerts come first** (`budget.tf`):
+  - one budget over the whole trial window (custom period from the trial start to the end of December), on usage **before** credits
+  - thresholds at 25 / 40 / 50 / 75 / 90 % of the credit; 40 % ≈ our $120 planning ceiling
+  - emails go to the billing account admins
+- **Currency:** the billing account bills in **TRY**, and a budget must use the account's currency. `budget_amount = 14700` is about $300 at ~49 TRY/USD; update it if the rate moves a lot.
+- Forecast-based thresholds are not allowed on a custom period, so all thresholds use actual spend.
 
 ## 4. Per-session checklist (*planned*: `make cloud-up` / `make cloud-down`)
 
