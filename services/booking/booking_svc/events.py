@@ -1,14 +1,16 @@
 """`booking.confirmed` events.
 
-EVENT_BACKEND picks the publisher: `log` only logs, `http` sends the event to the worker service.
+EVENT_BACKEND picks the publisher: `log` only logs, `http` sends the event to the worker service,
+`pubsub` publishes it to a Pub/Sub topic (a push subscription delivers it to the ticket function).
 Publishing is best effort and runs after the response: a failed publish is logged with the
 booking id and can be redone via /republish.
 """
 
 import asyncio
+import json
 import logging
 from datetime import UTC, datetime
-from typing import Protocol
+from typing import Any, Protocol
 
 import httpx
 
@@ -63,11 +65,46 @@ class WorkerPublisher:
         await self.client.aclose()
 
 
-def make_publisher(backend: str, worker_url: str = "") -> EventPublisher:
+class PubSubPublisher:
+    """EVENT_BACKEND=pubsub: publishes the event as JSON to PUBSUB_TOPIC.
+
+    One client per process (it batches and keeps gRPC channels open). Its publish() returns a
+    concurrent future that resolves on a background thread; wrapping it keeps the event loop
+    free while Pub/Sub acknowledges. Credentials come from the environment (Workload Identity
+    on GKE), never from a key file."""
+
+    def __init__(self, topic: str, client: Any = None) -> None:
+        if not topic:
+            raise ValueError("EVENT_BACKEND=pubsub needs PUBSUB_TOPIC (projects/<p>/topics/<t>)")
+        if client is None:
+            from google.cloud import pubsub_v1  # imported only when this backend is used
+
+            client = pubsub_v1.PublisherClient()
+        self.topic = topic
+        self.client = client
+
+    async def publish(self, payload: dict) -> None:
+        future = self.client.publish(
+            self.topic,
+            json.dumps(payload).encode(),
+            type=payload["type"],
+            version=str(payload["version"]),
+            request_id=payload.get("request_id") or "",
+        )
+        await asyncio.wrap_future(future)  # raises on failure, so publish_with_retries retries
+
+    async def aclose(self) -> None:
+        # stop() flushes pending batches and blocks, so it runs off the event loop.
+        await asyncio.to_thread(self.client.stop)
+
+
+def make_publisher(backend: str, worker_url: str = "", pubsub_topic: str = "") -> EventPublisher:
     if backend == "log":
         return LogPublisher()
     if backend == "http":
         return WorkerPublisher(worker_url)
+    if backend == "pubsub":
+        return PubSubPublisher(pubsub_topic)
     raise NotImplementedError(f"EVENT_BACKEND={backend!r} is not supported")
 
 

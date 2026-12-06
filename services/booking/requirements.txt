@@ -1,3 +1,5 @@
 # booking-service only; flashtix_common brings FastAPI, SQLAlchemy, asyncpg, redis and PyJWT.
 uvicorn==0.54.0
 httpx==0.28.1
+google-cloud-pubsub==2.44.0
+google-cloud-storage==3.17.3

@@ -34,7 +34,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     catalog = CatalogClient(
         settings.catalog_url, settings.catalog_event_cache_ttl_seconds, transport
     )
-    publisher = make_publisher(settings.event_backend, settings.worker_url)
+    publisher = make_publisher(settings.event_backend, settings.worker_url, settings.pubsub_topic)
     app.state.booking = BookingState(
         settings=settings,
         engine=engine,
@@ -42,7 +42,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         holds=HoldStore(redis),
         catalog=catalog,
         publisher=publisher,
-        storage=make_storage(settings.storage_backend, settings.local_storage_dir),
+        storage=make_storage(
+            settings.storage_backend, settings.local_storage_dir, settings.gcs_bucket
+        ),
     )
     app.state.token_verifier = TokenVerifier.from_file(
         settings.jwt_public_key_path, settings.jwt_issuer, settings.jwt_audience
