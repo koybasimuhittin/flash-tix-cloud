@@ -111,7 +111,7 @@ variable "gke_max_nodes" {
 variable "event_backend" {
   description = "log (first deploy) or pubsub (once the topic and the ticket function exist)."
   type        = string
-  default     = "log"
+  default     = "pubsub"
 }
 
 variable "monolith" {
@@ -154,4 +154,18 @@ variable "booking_rate_limit" {
   description = "Per-token booking rate limit per gateway pod (nginx limit_req)."
   type        = string
   default     = "5r/s"
+}
+
+# ── Functions ─────────────────────────────────────────────────────────────
+
+variable "ticket_fn_max_instances" {
+  description = "ticket-pdf max instances (experiment E6: 1 / 5 / 20)."
+  type        = number
+  default     = 5
+}
+
+variable "report_schedule_paused" {
+  description = "Pause the daily report job (while data-vm is stopped)."
+  type        = bool
+  default     = false
 }

@@ -26,8 +26,8 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | 3: network, Cloud NAT, data-vm (Postgres 16 + Redis 7) | done, applied and verified (PR #9) |
 | 3: GKE cluster, Artifact Registry, files bucket, manifests | done (images `:da969f4` in Artifact Registry) |
 | 4: first deploy with `EVENT_BACKEND=log` | done 2026-12-06. All pods Ready on 1 node; `make cloud-seed` OK; `make cloud-smoke` passes up to the ticket step, as expected without Pub/Sub. |
-| 5: Pub/Sub topic + push subscription + DLQ + `ticket-pdf` function | todo |
-| 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | todo |
+| 5: Pub/Sub topic + push subscription + DLQ + `ticket-pdf` function | done 2026-12-06. `make cloud-smoke` passes in full: the PDF arrives through Pub/Sub → function → GCS, and the 20-buyer race leaves exactly 1 winner. `make cloud-oversell` is clean. |
+| 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | deployed (job `daily-report`, 03:00 Europe/Istanbul); a manual run is not yet verified |
 | 7: `make cloud-up` / `cloud-down` | todo. **Until it exists, tear down by hand (§4).** |
 | 8: README cloud section + runbook | partly (`docs/cloud-runbook.md`) |
 | 9: Locust code (`loadtest/`) | todo |

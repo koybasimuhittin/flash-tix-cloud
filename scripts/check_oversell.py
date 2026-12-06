@@ -1,11 +1,14 @@
 """make oversell: proof that no seat was sold twice and no event sold beyond its capacity.
 
 Sold seats live in bookingdb, capacities in catalog's database, and one SQL query can't join
-across databases. So this script counts sold seats with psql inside the postgres container and
-reads each event's capacity through the catalog API. Run it after every load test.
+across databases. So this script counts sold seats with psql inside the postgres container (or, with
+FLASHTIX_DATA_VM=<vm name>, on that VM over IAP SSH) and reads each event's capacity
+through the catalog API. Run it after every load test.
 Exit code 0 = clean, 1 = oversell found.
 """
 
+import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -22,10 +25,26 @@ SOLD_SQL = "SELECT event_id, count(*) FROM booking_seats GROUP BY event_id ORDER
 
 
 def psql(sql: str) -> list[list[str]]:
+    query = ["psql", "-U", "postgres", "-d", "bookingdb", "-tA", "-F", ",", "-c", sql]
+    data_vm = os.environ.get("FLASHTIX_DATA_VM")  # cloud: the database runs on this VM
+    if data_vm:
+        zone = os.environ.get("FLASHTIX_ZONE", "us-central1-a")
+        command = [
+            "gcloud",
+            "compute",
+            "ssh",
+            data_vm,
+            "--zone",
+            zone,
+            "--tunnel-through-iap",
+            "--quiet",
+            "--command",
+            "sudo -u postgres " + shlex.join(query),
+        ]
+    else:
+        command = ["docker", "compose", "exec", "-T", "postgres", *query]
     result = subprocess.run(
-        ["docker", "compose", "exec", "-T", "postgres",
-         "psql", "-U", "postgres", "-d", "bookingdb", "-tA", "-F", ",", "-c", sql],
-        cwd=ROOT, capture_output=True, text=True, check=False,
+        command, cwd=ROOT, capture_output=True, text=True, check=False
     )  # fmt: skip
     if result.returncode != 0:
         fail(f"psql failed: {result.stderr.strip()}")
