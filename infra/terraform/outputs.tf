@@ -14,3 +14,11 @@ output "data_vm_ip" {
 output "data_vm_ssh" {
   value = "gcloud compute ssh data-vm --zone ${var.zone} --tunnel-through-iap"
 }
+
+output "gke_credentials" {
+  value = "gcloud container clusters get-credentials ${google_container_cluster.flashtix.name} --zone ${var.zone} --project ${var.project_id}"
+}
+
+output "image_registry" {
+  value = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.images.repository_id}"
+}
