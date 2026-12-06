@@ -73,10 +73,8 @@ START=$(date +%s)
 END=$(date +%s)
 kill $COLLECTOR 2>/dev/null || true
 
-# 3. Results.
+# 3. Results. config.json comes first: a failing check below must not lose the run's record.
 gcloud compute scp --zone "$ZONE" --tunnel-through-iap --quiet --recurse "locust:~/loadtest/out/*" "$OUT/"
-python3 loadtest/fetch_monitoring.py "$OUT/monitoring.csv" "$START" "$END" || echo "monitoring fetch failed"
-FLASHTIX_DATA_VM=data-vm python3 scripts/check_oversell.py --strict | tee "$OUT/oversell.txt"
 
 python3 - "$OUT" <<PY
 import json, subprocess, sys
@@ -101,9 +99,17 @@ config = {
         d["metadata"]["name"]: {
             "image": d["spec"]["template"]["spec"]["containers"][0]["image"],
             "resources": d["spec"]["template"]["spec"]["containers"][0].get("resources"),
+            # Experiment E8 removes the startup and readiness probes.
+            "probes": sorted(p for p in d["spec"]["template"]["spec"]["containers"][0]
+                             if p.endswith("Probe")),
         }
         for d in k("get", "deploy").get("items", [])
     },
+    # Experiment E6: what the ticket function really runs with, read from the function itself.
+    "ticket_fn": json.loads(sh("gcloud", "functions", "describe", "ticket-pdf",
+        "--region", "${ZONE%-*}", "--format",
+        "json(serviceConfig.maxInstanceCount,serviceConfig.maxInstanceRequestConcurrency,"
+        "serviceConfig.availableCpu,serviceConfig.availableMemory)") or "{}").get("serviceConfig"),
     "node_pool": json.loads(sh("gcloud", "container", "node-pools", "describe", "main",
         "--cluster", "flashtix", "--zone", "$ZONE", "--format", "json(config.machineType,autoscaling)") or "{}"),
     "data_vm": sh("gcloud", "compute", "instances", "describe", "data-vm", "--zone", "$ZONE",
@@ -111,4 +117,20 @@ config = {
 }
 json.dump(config, open(sys.argv[1] + "/config.json", "w"), indent=2)
 PY
+
+OVERSELL=0
+FLASHTIX_DATA_VM=data-vm python3 scripts/check_oversell.py --strict | tee "$OUT/oversell.txt" || OVERSELL=1
+
+# Cloud Monitoring publishes a sample minutes after it was taken (measured 2026-12-06: VM CPU
+# ~230 s, Pub/Sub and the function ~50 s). Fetching right away would cut the end off every
+# series. The wait overlaps with the HPA scale-down the next run waits for anyway.
+LAG=${MONITORING_LAG_S:-270}
+WAIT=$((END + LAG - $(date +%s)))
+if [ "$WAIT" -gt 0 ]; then
+  echo "waiting ${WAIT} s for Cloud Monitoring to catch up (MONITORING_LAG_S=0 skips this)"
+  sleep "$WAIT"
+fi
+python3 loadtest/fetch_monitoring.py "$OUT/monitoring.csv" "$START" "$END" || echo "monitoring fetch failed"
+
 echo "── done: $OUT ($((END - START)) s)"
+[ "$OVERSELL" -eq 0 ] || { echo "OVERSELL CHECK FAILED: see $OUT/oversell.txt" >&2; exit 1; }
