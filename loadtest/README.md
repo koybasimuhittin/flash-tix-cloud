@@ -61,7 +61,7 @@ Knobs are Terraform variables. `make experiment-config VARS='...'` applies them 
 | E4 | What does the catalog cache save (DB CPU, p95)? | `-var catalog_cache_enabled=false` | `SHAPE=steady USERS=150 DURATION=600` |
 | E8 | How many errors during scale-up without readiness probes? | `-var readiness_probes=false` (API pods lose startup + readiness probes) | `SHAPE=flash USERS=1000 DURATION=300` |
 
-The monolith gets the same total CPU budget as the three services: request 450m = 200m + 100m + 150m, HPA 1–4 at the same target.
+The monolith's CPU request is the sum of the three services' requests (1000m = 400m + 200m + 400m), with the same HPA target. Its HPA goes 1–6: a 1000m pod fits once per node.
 
 ## Rules
 

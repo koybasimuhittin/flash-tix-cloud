@@ -27,7 +27,7 @@ spec:
             - secretRef:
                 name: flashtix-secrets
           resources:
-            requests: {cpu: 150m, memory: 192Mi}
+            requests: {cpu: 400m, memory: 192Mi}
             limits: {cpu: 1000m, memory: 512Mi}
           # Startup: up to 2 min for the first DB connection / schema; readiness keeps a pod out
           # of the Service until it can serve; liveness only restarts a hung process. A busy
@@ -80,7 +80,7 @@ metadata:
 spec:
   scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: booking-service}
   minReplicas: 1
-  maxReplicas: 4
+  maxReplicas: 8
   metrics:
     - type: Resource
       resource:

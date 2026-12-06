@@ -1,7 +1,6 @@
 # Locust load generator: ONE Spot e2-standard-2 in the same zone, created only for test runs
 # (make loadtest-vm / make loadtest-vm-down). Master and workers run on it together
-# (locust --processes), because the Free Trial's 8-vCPU cap leaves room for exactly one
-# 2-vCPU VM next to 2 GKE nodes and data-vm.
+# (locust --processes). One 2-vCPU VM is enough: it peaked at 11 % CPU with 450 users in E1.
 resource "google_compute_instance" "locust" {
   count = var.locust_vm && var.stack_up ? 1 : 0
 

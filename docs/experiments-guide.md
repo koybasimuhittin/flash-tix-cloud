@@ -43,7 +43,8 @@ make loadtest-vm         # ~2 min. Spot Locust VM (~$0.02/h); first SSH creates 
 make cloud-down          # ~3 min. Ends with cloud-status: expect data-vm TERMINATED and no forwarding rules
 ```
 
-- **Never leave the stack up.** It costs ≈ $0.21/h, or ≈ $0.31/h with the Locust VM. A forgotten night costs ≈ $3.
+- **Never leave the stack up.** It costs ≈ $0.18/h idle and up to ≈ $0.55/h while a run holds all 6 nodes (estimates from list prices). A forgotten night costs ≈ $2–3. The account is no longer a Free Trial: spend beyond the credit goes to the card.
+- **Sizing changed on 2026-12-06** (after E1's two runs): up to 6 nodes instead of 2, larger CPU requests, HPA maximums 8 / 8 / 6 (auth / booking / catalog), data-vm e2-standard-2. See `docs/cloud-runbook.md` §2. Results measured before and after that change must not be compared with each other.
 - After each session, note the date, hours and configuration (for the report's cost section). Billing → Reports shows the spend the next day.
 - `cloud-up`/`cloud-down` and `loadtest-vm` run a non-interactive `terraform apply`. Don't run plain `make tf-apply` (it asks interactively and would bring the stack up).
 

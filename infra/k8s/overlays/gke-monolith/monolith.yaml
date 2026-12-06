@@ -1,6 +1,8 @@
 # monolith: auth + catalog + booking routers in one process. For a fair comparison its CPU
-# request is the sum of the three services' requests (200m + 100m + 150m) and its HPA has the
-# same target and the same maximum CPU (4 x 450m = the three services at 4 replicas each).
+# request is the sum of the three services' requests (400m + 200m + 400m) and its HPA has the
+# same target. Maximum 6: a 1000m request fits once per node (about 1500m is left on an
+# e2-standard-2 after the system pods), so 6 nodes hold 6 replicas. That is 6000m of requests
+# against 7600m for the three services at their maximums (8 + 6 + 8 replicas).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -29,7 +31,7 @@ spec:
             - secretRef:
                 name: flashtix-secrets
           resources:
-            requests: {cpu: 450m, memory: 384Mi}
+            requests: {cpu: 1000m, memory: 384Mi}
             limits: {cpu: 2000m, memory: 1Gi}
           startupProbe:
             httpGet: {path: /readyz, port: 8000}
@@ -74,7 +76,7 @@ metadata:
 spec:
   scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: monolith}
   minReplicas: 1
-  maxReplicas: 4
+  maxReplicas: 6
   metrics:
     - type: Resource
       resource:

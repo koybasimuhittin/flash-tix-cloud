@@ -2,7 +2,7 @@
 
 How to set up, run and tear down FlashTix on Google Cloud. Sections marked *planned* are not written yet.
 
-**Cost rule:** the stack costs about **$0.21/h** while up (≈ $0.31/h during load tests). Left running 24/7 it would burn the $300 credit in under two months. **Always tear down after a session (§4).**
+**Cost rule:** the stack costs about **$0.18/h** while up and idle, and up to ≈ **$0.55/h** during a load test with all 6 nodes (estimates from list prices). Left running 24/7 it would burn the $300 credit in about two months. The billing account is a full account: **spend beyond the credit is charged to the card.** **Always tear down after a session (§4).**
 
 ## 1. Local tools (once per machine)
 
@@ -49,19 +49,32 @@ gcloud auth application-default login
 gcloud config set project <project-id>
 ```
 
-### Free-trial limits that shape the design
-- **8 concurrent vCPUs** on Compute Engine while the billing account is a Free Trial (trial terms §3.1). GKE nodes, the data VM and the Locust VM all count against it. Shared-core types (e2-medium, e2-micro) list 2 vCPUs, so count them as 2.
-- **No quota increases** on a trial account.
-- So the whole stack is sized to fit 8 vCPUs at peak:
+### Sizing: 16 vCPUs at peak
+- Until 2026-12-06 the billing account was a Free Trial, which allows **8 concurrent vCPUs** on Compute Engine (trial terms §3.1) and no quota increases. The stack was sized for that: 2 nodes, an e2-medium data VM, one Locust VM. Experiment E1 in `loadtest/results/E1/` ran on that layout: the two nodes ran out of CPU at ≈ 200 users.
+- On 2026-12-06 the account was upgraded to a full account. The trial credit stays, but **spend beyond it, or after it expires, is charged to the card**, so the budget alerts and the cost checks (§5) matter more than before.
+- The stack is now sized for 16 vCPUs at peak:
 
   | Machine | Count | vCPUs |
   |---|---|---|
-  | GKE node e2-standard-2 (autoscaler 1–2) | ≤ 2 | ≤ 4 |
-  | data-vm (e2-medium in dev, e2-standard-2 in tests) | 1 | 2 |
+  | GKE node e2-standard-2 (autoscaler 1–6) | ≤ 6 | ≤ 12 |
+  | data-vm e2-standard-2 | 1 | 2 |
   | Locust VM e2-standard-2, Spot, only during tests (master + workers on one machine) | 0–1 | 0–2 |
-  | **Peak** | | **8** |
+  | **Peak** | | **16** |
 
-- Upgrading to a full account would lift both limits and keep the remaining credit, but spend beyond the credit then goes to the card. This project stays on the trial.
+- **The Cluster Autoscaler adds a node only for pods that do not fit by their CPU requests**, never for CPU usage. With the old requests every pod at its HPA maximum fitted on 2 nodes (2,879m requested of 3,860m allocatable), so a higher node maximum alone changes nothing. Requests and HPA maximums are sized together:
+
+  | Deployment | CPU request | CPU limit | HPA min–max | Requests at max |
+  |---|---|---|---|---|
+  | auth-service | 400m | 1000m | 1–8 | 3,200m |
+  | booking-service | 400m | 1000m | 1–8 | 3,200m |
+  | catalog-service | 200m | 1000m | 1–6 | 1,200m |
+  | gateway | 50m | 500m | 1–4 | 200m |
+  | frontend | 25m | 200m | 1 | 25m |
+  | **Total** | | | | **7,825m** |
+
+  - **Why these numbers.** An e2-standard-2 node has 1,930m allocatable, and the per-node system pods request ≈ 400m of it, so 6 nodes leave ≈ 8,700m for the application (estimate). In E1 auth and booking each used ≈ 2 cores at the limit and catalog ≈ 0.5, so auth and booking get equal shares and catalog a quarter.
+  - **Why not more, smaller pods.** Postgres has `max_connections = 300` and every replica may open 10 connections (pool 5 + overflow 5). 8 + 8 + 6 replicas use at most 220.
+  - The limit stays at 1000m: a service is one Python process and cannot use more than one core.
 
 ### Quotas read on 2026-12-06 (project `flashtix-cmpe48a`)
 
@@ -69,9 +82,9 @@ gcloud config set project <project-id>
 |---|---|---|
 | `CPUS` (us-central1) | 200 | |
 | `E2_CPUS` (us-central1) | 24 | |
-| `CPUS_ALL_REGIONS` | 32 | The trial terms' 8-core cap is stricter than any quota, and we stay under it. |
+| `CPUS_ALL_REGIONS` | 32 | The peak of 16 vCPUs fits; `E2_CPUS` (24) is the tighter one. |
 | `PREEMPTIBLE_CPUS` (us-central1) | 0 | So Spot VMs count against the normal `CPUS` quota. |
-| `IN_USE_ADDRESSES` (us-central1) | 8 | We need about 5 (2 nodes, Locust VM, LB, NAT). |
+| `IN_USE_ADDRESSES` (us-central1) | 8 | We need 3 (Locust VM, LB, NAT). The nodes have no external IP. |
 | `SSD_TOTAL_GB` (us-central1) | 500 | We use pd-standard, which doesn't count here. |
 | `NETWORKS` | 5 (1 used by `default`) | |
 

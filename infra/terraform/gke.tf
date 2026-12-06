@@ -74,8 +74,9 @@ resource "google_container_node_pool" "main" {
 
   initial_node_count = var.gke_min_nodes
 
-  # Cluster Autoscaler. Max 2 keeps the stack inside the Free Trial's 8-vCPU cap
-  # (2 nodes x 2 + data-vm 2 + Locust VM 2).
+  # Cluster Autoscaler. Max 6 (var.gke_max_nodes): 6 nodes x 2 + data-vm 2 + Locust VM 2 = 16 vCPUs,
+  # inside the E2_CPUS quota of 24. It adds a node only for pods that do not fit by their CPU
+  # requests, so the HPA maximums decide how many nodes a run can reach.
   # Turned off while the stack is down: otherwise the autoscaler sees the
   # now-Pending pods and starts a node again right after cloud-down resizes to 0.
   dynamic "autoscaling" {

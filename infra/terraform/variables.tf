@@ -75,9 +75,9 @@ variable "services_cidr" {
 # ── Data VM ───────────────────────────────────────────────────────────────
 
 variable "data_vm_machine_type" {
-  description = "e2-medium for development, e2-standard-2 for load tests (both count 2 vCPUs)."
+  description = "e2-standard-2: two dedicated vCPUs. The shared-core e2-medium sustains one vCPU, too little for Postgres and Redis behind 6 nodes."
   type        = string
-  default     = "e2-medium"
+  default     = "e2-standard-2"
 }
 
 variable "data_vm_disk_gb" {
@@ -101,9 +101,9 @@ variable "gke_min_nodes" {
 }
 
 variable "gke_max_nodes" {
-  description = "Cluster Autoscaler maximum. 2 fits the Free Trial's 8-vCPU cap."
+  description = "Cluster Autoscaler maximum. 6 nodes + data-vm + the Locust VM = 16 vCPUs (full account; the Free Trial capped the stack at 8 vCPUs, i.e. 2 nodes)."
   type        = number
-  default     = 2
+  default     = 6
 }
 
 # ── Application config (rendered into the GKE overlay by k8s.tf) ──────────
