@@ -1,6 +1,6 @@
 # Handoff: continuing FlashTix on Google Cloud
 
-Last updated **2026-12-06**. Read this file first when you continue the work on another machine, whether you are a person or an AI agent. The detailed step plan and the course notes live in the private repo **`koybasimuhittin/flash-tix-course`** (`PROJECT-STATUS.md`, `project-docs/`).
+Last updated **2026-12-06**. Read this file first when you continue the work on another machine, whether you are a person or an AI agent. **Running the experiments (step 10) is handed to the teammate: start with [`experiments-guide.md`](experiments-guide.md).** The detailed step plan and the course notes live in the private repo **`koybasimuhittin/flash-tix-course`** (`PROJECT-STATUS.md`, `project-docs/`).
 
 ## 1. Where everything is
 
@@ -31,7 +31,7 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | 7: `make cloud-up` / `cloud-down` / `cloud-status` | done 2026-12-06; the full down → up → smoke → down cycle was tested |
 | 8: README cloud section + runbook | partly (`docs/cloud-runbook.md`) |
 | 9: Locust code (`loadtest/`), Spot Locust VM, `make loadtest` | done 2026-12-06. A 60-user trial run worked end to end (0 failures, ticket PDF ≈ 1.1 s after purchase). See `loadtest/README.md`. |
-| 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | todo |
+| 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | **handed to the teammate (2026-12-06)**: [`experiments-guide.md`](experiments-guide.md). E1 started on 2026-12-06 (`loadtest/results/E1/`). Knobs: `make experiment-config VARS=…` (`hpa_cpu_target`, `ticket_fn_max_instances`, `monolith`). |
 | 11: report, ≤2-min video, presentation | todo (the user writes the text; the agent makes charts/diagrams and checks numbers) |
 
 ## 3. Continue on a new laptop
@@ -74,7 +74,7 @@ Everything secret is reproducible from Terraform state. Nothing secret is in git
    - create, apply and destroy any GCP resource **within the plan** without asking, and report the spend
    - stop only for anything above the $120 ceiling, a billing-account upgrade, or new paid services
    - resizing Colima (`--cpu 4 --memory 6`) is allowed if builds run out of memory
-   - teammate access is not wanted for now
+   - the teammate gets access to run the experiments (2026-12-06); only one person drives the cloud at a time
 5. **Don't stop between steps, and don't ask questions.** Decide from the docs and give short progress notes. The user only does browser-only actions (sign-ins).
 6. **Never mention** last year's reference project from the course anywhere, or any earlier repo of this app or a "migration". Explain choices on their own merits.
 7. **Never commit secrets:** `.env*`, `secrets/`, `*.tfvars`, Terraform state, `infra/k8s/overlays/gke/generated/`, service-account keys.
