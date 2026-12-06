@@ -114,20 +114,34 @@ images: ## Build amd64 images and push them to Artifact Registry, tagged with th
 	$(BUILD) -t $(REGISTRY)/frontend:$(TAG) frontend
 	@echo "pushed $(REGISTRY)/*:$(TAG)"
 
-K8S_OVERLAY ?= infra/k8s/overlays/gke
+# MONOLITH=1 deploys the same code as one Deployment (experiment E7; Terraform var monolith=true).
+K8S_OVERLAY ?= infra/k8s/overlays/gke$(if $(MONOLITH),-monolith)
 BOOKING_GSA := booking-svc@$(GCP_PROJECT).iam.gserviceaccount.com
 LB_IP = $$(kubectl -n flashtix get svc gateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
 CLOUD_CLIENT = set -a && . ./.env.cloud-client && set +a && FLASHTIX_DATA_VM=data-vm FLASHTIX_URL=http://$(LB_IP)
+# deploy keeps the image tag that is running unless TAG is given on the command line (images are
+# built per app change, not per commit): make images && make deploy TAG=<git short sha>
+RUNNING_TAG = $(shell kubectl -n flashtix get deploy gateway -o jsonpath='{.spec.template.spec.containers[0].image}' 2>/dev/null | sed 's/.*://')
+DEPLOY_TAG = $(if $(filter command line,$(origin TAG)),$(TAG),$(or $(RUNNING_TAG),$(TAG)))
+# Switching modes removes the other mode's pods and HPAs.
+OTHER_MODE = $(if $(MONOLITH),auth-service catalog-service booking-service,monolith)
 
-.PHONY: kube-credentials deploy cloud-url cloud-seed cloud-smoke cloud-oversell
+.PHONY: kube-credentials deploy experiment-config cloud-url cloud-seed cloud-smoke cloud-oversell
 kube-credentials: ## Point kubectl at the GKE cluster
 	gcloud container clusters get-credentials flashtix --zone $(GCP_REGION)-a --project $(GCP_PROJECT)
 
-deploy: ## Apply the GKE overlay with images :TAG (Terraform renders its config first)
+deploy: ## Apply the GKE overlay (Terraform renders its config first); MONOLITH=1 for E7
 	kubectl kustomize $(K8S_OVERLAY) \
-	  | sed -e 's#IMAGE_REGISTRY#$(REGISTRY)#g' -e 's#IMAGE_TAG#$(TAG)#g' -e 's#BOOKING_GSA#$(BOOKING_GSA)#g' \
+	  | sed -e 's#IMAGE_REGISTRY#$(REGISTRY)#g' -e 's#IMAGE_TAG#$(DEPLOY_TAG)#g' -e 's#BOOKING_GSA#$(BOOKING_GSA)#g' \
 	  | kubectl apply -f -
+	kubectl -n flashtix delete deploy,hpa --ignore-not-found $(OTHER_MODE)
 	kubectl -n flashtix rollout status deploy --timeout=300s
+
+# Knobs are Terraform variables, so every run's config.json records them. The defaults are the
+# baseline: run it without VARS to go back. Keeps the Locust VM.
+experiment-config: ## Set experiment knobs and redeploy: make experiment-config VARS='-var hpa_cpu_target=50'
+	$(TF) apply -auto-approve -var locust_vm=true $(VARS)
+	$(MAKE) --no-print-directory deploy $(if $(findstring monolith=true,$(VARS)),MONOLITH=1)
 
 cloud-url: ## Print the gateway's public URL (changes after every cloud-down/up)
 	@echo http://$(LB_IP)

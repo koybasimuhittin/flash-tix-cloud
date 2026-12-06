@@ -13,3 +13,7 @@ secretGenerator:
     envs: [generated/secrets.env]
   - name: flashtix-jwt
     files: [generated/jwt_private.pem, generated/jwt_public.pem]
+patches:
+  # Every HPA's CPU target comes from Terraform (var.hpa_cpu_target, experiment E2).
+  - path: generated/hpa-target.yaml
+    target: {kind: HorizontalPodAutoscaler}

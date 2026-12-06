@@ -79,7 +79,11 @@ config = {
     "git_sha": sh("git", "rev-parse", "HEAD").strip(),
     "knobs": dict(kv.split("=", 1) for kv in "$KNOBS".split()),
     "seats": $SECTIONS * 1000,
-    "app_config": open("infra/k8s/overlays/gke/generated/config.env").read().splitlines(),
+    # What the cluster actually runs (the gateway's ConfigMap), not the local rendered file.
+    "app_config": k("get", "cm", k("get", "deploy", "gateway")["spec"]["template"]["spec"]
+                    ["containers"][0]["envFrom"][0]["configMapRef"]["name"]).get("data"),
+    "mode": "monolith" if k("get", "deploy", "monolith", "--ignore-not-found").get("metadata")
+            else "microservices",
     "hpa": {h["metadata"]["name"]: h["spec"] for h in k("get", "hpa").get("items", [])},
     "deployments": {
         d["metadata"]["name"]: {

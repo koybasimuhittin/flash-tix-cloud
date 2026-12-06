@@ -47,6 +47,19 @@ Each run writes `loadtest/results/<exp>/<timestamp>-<label>/`:
 
 The flash sale's T0 is an absolute time: the event is created with `sales_open_at = T0` and the shape spikes at the same moment.
 
+## Experiments
+
+Knobs are Terraform variables. `make experiment-config VARS='...'` applies them and redeploys, and `config.json` records what the cluster actually ran. Running it without `VARS` restores the baseline. `cloud-up` alone does **not** restore the cluster's app config.
+
+| # | Question | Knob | Runs |
+|---|---|---|---|
+| E1 | Where is the capacity limit, and which tier is the first bottleneck? | — (baseline) | `SHAPE=ramp STEP=50 STEP_S=60 USERS=800` |
+| E6 | How do Pub/Sub backlog and ticket latency react to the function's max instances? | `-var ticket_fn_max_instances=1` / `5` / `20` | `SHAPE=flash USERS=1000 DURATION=300` |
+| E2 | Latency vs. pod-hours for the HPA CPU target | `-var hpa_cpu_target=50` / `70` / `90` | `SHAPE=steady USERS=400 DURATION=600` |
+| E7 | Monolith vs. microservices under the same load | `-var monolith=true` (deploys `overlays/gke-monolith`) | `SHAPE=steady USERS=400 DURATION=600` |
+
+The monolith gets the same total CPU budget as the three services: request 450m = 200m + 100m + 150m, HPA 1–4 at the same target.
+
 ## Rules
 
 - At least **two runs per configuration**; nothing is changed by hand during a run.

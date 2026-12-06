@@ -1,0 +1,89 @@
+# monolith: auth + catalog + booking routers in one process. For a fair comparison its CPU
+# request is the sum of the three services' requests (200m + 100m + 150m) and its HPA has the
+# same target and the same maximum CPU (4 x 450m = the three services at 4 replicas each).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: monolith
+  labels: {app: monolith, tier: api}
+spec:
+  selector:
+    matchLabels: {app: monolith}
+  template:
+    metadata:
+      labels: {app: monolith, tier: api}
+    spec:
+      serviceAccountName: booking-service # Workload Identity: publishes to Pub/Sub, reads GCS
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: app
+          image: IMAGE_REGISTRY/monolith:IMAGE_TAG
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVICE_NAME
+              value: monolith
+          envFrom:
+            - configMapRef:
+                name: flashtix-config
+            - secretRef:
+                name: flashtix-secrets
+          resources:
+            requests: {cpu: 450m, memory: 384Mi}
+            limits: {cpu: 2000m, memory: 1Gi}
+          startupProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              exec: {command: ["sleep", "5"]}
+          volumeMounts:
+            - name: jwt
+              mountPath: /secrets
+              readOnly: true
+      volumes:
+        - name: jwt
+          secret:
+            secretName: flashtix-jwt # both keys: the monolith signs (auth) and verifies
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: monolith
+spec:
+  selector: {app: monolith}
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: monolith
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: monolith}
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+        - {type: Pods, value: 4, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 300

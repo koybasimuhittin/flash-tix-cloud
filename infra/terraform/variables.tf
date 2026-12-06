@@ -114,6 +114,12 @@ variable "event_backend" {
   default     = "pubsub"
 }
 
+variable "hpa_cpu_target" {
+  description = "CPU utilization target of every HPA, in percent (experiment E2: 50 / 70 / 90)."
+  type        = number
+  default     = 70
+}
+
 variable "monolith" {
   description = "Route every API through the monolith Deployment (experiment E7)."
   type        = bool
