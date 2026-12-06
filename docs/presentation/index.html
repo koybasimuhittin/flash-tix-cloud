@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlashTix: CMPE 48A Term Project</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+* { margin: 0 }
+html, body { height: 100%; background: #17183B; overflow: hidden }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; font: 32px/1.2 Archivo, sans-serif; background: #fff }
+#stage > section { width: 1920px !important; height: 1080px !important; overflow: hidden !important; box-sizing: border-box !important; position: absolute; left: 0; top: 0; isolation: isolate }
+section[hidden], aside, noscript { display: none !important }
+h1 { font-size: 96px; font-weight: 600 }
+h2 { font-size: 64px; font-weight: 600 }
+h3 { font-size: 44px; font-weight: 600 }
+p, li, h1, h2, h3, td, th { overflow-wrap: break-word; text-wrap: pretty }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0003; border-width: 2px 0 0 2px }
+th, td { padding: .35em .6em; text-align: left; border: solid #0003; border-width: 0 2px 2px 0 }
+.x-icon { display: block }
+svg.conn { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none }
+svg.conn polyline { stroke: #17183B; stroke-width: 3; fill: none }
+svg.conn-inline { flex: none }
+.pg::after { content: attr(data-n) !important }
+svg.conn polygon { fill: #17183B }
+#bar { position: fixed; right: 14px; bottom: 10px; font: 14px/1 Archivo, sans-serif; color: #9A9DB8; user-select: none }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 38%; overflow: auto; padding: 16px 24px; background: #17183B; color: #fff; font: 18px/1.5 Archivo, sans-serif; border-top: 4px solid #FFC83D }
+#notes[hidden] { display: none }
+@media print {
+  @page { size: 1920px 1080px; margin: 0 }
+  html, body { height: auto; overflow: visible; background: #fff }
+  #bar, #notes { display: none }
+  #stage { position: static; transform: none !important; height: auto }
+  #stage > section { position: relative; display: block !important; page-break-after: always }
+  section[hidden] { display: block !important }
+  .in { animation: none !important }
+}
+/* FlashTix "box office" palette, taken from the app's own stylesheet:
+   ink #17183B · marigold #FFC83D · sold red #D93B3B · line #DADCE8 · muted ink #5E6283 */
+body { font-family: 'Archivo', Arial, sans-serif; color: #17183B; }
+
+section {
+  padding: 104px 128px 128px;
+  background: #FFFFFF;
+  color: #17183B;
+  font-family: 'Archivo', Arial, sans-serif;
+  counter-increment: page;
+}
+
+h1, h2, h3 { font-family: 'Archivo', Arial, sans-serif; color: #17183B; margin: 0; }
+h1 { font-size: 170px; line-height: 0.95; font-weight: 800; font-stretch: 68%; letter-spacing: -0.01em; }
+h2 { font-size: 88px; line-height: 1; font-weight: 800; font-stretch: 68%; letter-spacing: -0.01em; }
+h3 { font-size: 40px; line-height: 1.2; font-weight: 700; }
+p { margin: 0; font-size: 28px; line-height: 1.4; }
+
+.pg::after {
+  content: counter(page);
+  position: absolute; right: 64px; bottom: 48px;
+  font-size: 24px; color: #5E6283;
+}
+
+/* title row: logo, poster title, marigold rule */
+.head { display: flex; align-items: center; gap: 28px; margin-bottom: 56px; }
+.head img { width: 124px; height: 104px; object-fit: contain; }
+.head h2 { border-bottom: 8px solid #FFC83D; padding: 0 48px 10px 0; }
+
+/* bullets on the left, a big icon on the right */
+.body { display: flex; gap: 72px; align-items: center; }
+.left { flex: 1; }
+.pic { width: 420px; height: 420px; object-fit: contain; }
+.pts { margin: 0; padding-left: 52px; font-size: 38px; line-height: 1.35; color: #17183B; }
+.pts li { margin-bottom: 40px; }
+.pts-s { margin: 0; padding-left: 44px; font-size: 32px; line-height: 1.35; color: #17183B; }
+.pts-s li { margin-bottom: 24px; }
+.bigwrap { width: 360px; height: 360px; border-radius: 68px; background: #FFC83D; display: flex; align-items: center; justify-content: center; }
+.bigwrap .x-icon { width: 200px; height: 200px; color: #17183B; }
+
+/* cover and closing: logos on white, an ink band below */
+.cover { padding: 0; }
+.cover-wrap { height: 1080px; display: flex; flex-direction: column; }
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.logos { display: flex; align-items: center; gap: 110px; }
+.logos .l1 { width: 300px; height: 252px; object-fit: contain; }
+.logos .l3 { width: 250px; height: 250px; object-fit: contain; }
+.wordmark { text-align: center; margin-top: 44px; }
+.tagline { font-size: 60px; line-height: 1.2; font-weight: 500; color: #17183B; text-align: center; margin-top: 12px; }
+.band { height: 230px; background: #17183B; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.band .course { font-size: 40px; line-height: 1.2; font-weight: 700; color: #FFC83D; }
+.band .names { font-size: 30px; line-height: 1.3; color: #FFFFFF; }
+
+/* the app in three parts */
+.pillars { display: flex; gap: 64px; margin-top: 80px; }
+.pillar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pi { width: 180px; height: 180px; border-radius: 34px; background: #FFC83D; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+.pi .x-icon { width: 100px; height: 100px; color: #17183B; }
+.pillar .pl { font-size: 44px; line-height: 1.2; font-weight: 700; text-align: center; color: #17183B; }
+.pillar .pd { font-size: 28px; line-height: 1.4; text-align: center; color: #5E6283; }
+.punch { font-size: 36px; line-height: 1.35; color: #17183B; text-align: center; margin-top: 72px; }
+
+/* architecture diagram: white = Kubernetes, marigold = VM, ink = serverless */
+.host { position: relative; width: 1664px; height: 600px; }
+.node {
+  position: absolute; box-sizing: border-box; background: #FFFFFF;
+  border: 2px solid #9A9DB8; border-radius: 10px; padding: 10px 16px;
+}
+.node .nt { font-size: 24px; line-height: 1.25; font-weight: 700; color: #17183B; }
+.node .ns { font-size: 24px; line-height: 1.25; color: #5E6283; }
+.zone { position: absolute; box-sizing: border-box; background: #ECEDF4; border: 2px solid #17183B; border-radius: 16px; padding: 14px 22px; }
+.zone .zt { font-size: 24px; line-height: 1.25; font-weight: 700; color: #17183B; }
+.n-k8s { border-color: #17183B; }
+.n-vm { background: #FFC83D; border-color: #17183B; }
+.n-vm .ns { color: #17183B; }
+.n-fn { background: #17183B; border-color: #17183B; }
+.n-fn .nt { color: #FFFFFF; }
+.n-fn .ns { color: #DADCE8; }
+.arrow { color: #17183B; border-width: 3px; }
+.legend { font-size: 24px; line-height: 1.3; color: #5E6283; margin-top: 16px; }
+
+/* flow chains */
+.chain { display: flex; align-items: stretch; gap: 12px; }
+.step {
+  flex: 1; box-sizing: border-box; background: #FFFFFF; border: 2px solid #9A9DB8; border-radius: 10px;
+  padding: 26px 22px; font-size: 28px; line-height: 1.3; color: #17183B;
+}
+.step-k8s { border-color: #17183B; }
+.step-vm { background: #FFC83D; border-color: #17183B; }
+.step-fn { background: #17183B; border-color: #17183B; color: #FFFFFF; }
+.link { width: 48px; align-self: center; color: #17183B; border-width: 3px; }
+.chain-label { font-size: 34px; line-height: 1.25; font-weight: 700; color: #17183B; margin: 0 0 20px; }
+
+/* tables */
+.tbl { width: 100%; font-size: 28px; line-height: 1.35; color: #17183B; font-family: 'Archivo', Arial, sans-serif; border-color: #DADCE8; }
+.tbl th, .tbl td { border-color: #DADCE8; }
+.tbl-head { background: #17183B; }
+.tbl-head th { color: #FFFFFF; }
+.small { font-size: 24px; line-height: 1.35; color: #5E6283; }
+
+/* load shapes */
+.shapes { display: flex; gap: 56px; }
+.shape { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.shape .sn { font-size: 30px; line-height: 1.25; font-weight: 700; color: #17183B; }
+.shape .sd { font-size: 26px; line-height: 1.35; color: #5E6283; }
+
+/* test slides */
+.test { display: flex; gap: 64px; align-items: stretch; }
+.test .setup { width: 640px; }
+.empty {
+  flex: 1; box-sizing: border-box; border: 3px dashed #9A9DB8; border-radius: 12px; height: 620px;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+}
+.empty .et { font-size: 28px; line-height: 1.3; color: #5E6283; text-align: center; }
+.q { font-size: 36px; line-height: 1.3; font-weight: 700; color: #17183B; margin: 0 0 32px; }
+
+/* cost */
+.two { display: flex; gap: 96px; align-items: flex-start; }
+.two .col { flex: 1; }
+.two h3 { margin: 0 0 24px; }
+
+/* arrival motion */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.in { animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 110ms); }
+
+/* spacing helpers, last so they win */
+.mt24 { margin-top: 24px; }
+.mt40 { margin-top: 40px; }
+.mt56 { margin-top: 56px; }
+.mt72 { margin-top: 72px; }
+.tbl-l { font-size: 32px; }
+
+.pg::after { content: attr(data-n) }
+</style>
+</head>
+<body>
+<div id="stage">
+<section data-n="1" id="cover" class="cover" data-transition="fade">
+<div class="cover-wrap">
+<div class="center">
+<div class="logos">
+<img class="l1" src="assets/gcloud.png" alt="Google Cloud logo">
+<svg width="224" height="224" viewBox="0 0 224 224" aria-label="FlashTix logo"><g transform="scale(7)"><rect width="32" height="32" rx="6" fill="#FFC83D"/><g transform="translate(8 8) scale(0.6667)"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" fill="#17183B" stroke="#17183B" stroke-width="2" stroke-linejoin="round"/></g></g></svg>
+<img class="l3" src="assets/terraform.png" alt="Terraform logo">
+</div>
+<h1 class="wordmark">FlashTix</h1>
+<p class="tagline">Cloud Native</p>
+</div>
+<div class="band"><p class="course">CmpE 48A Term Project</p><p class="names">Yusuf Kaan Akçay · Muhittin Köybaşı</p></div>
+</div>
+<aside>FlashTix, tek bir zor an için tasarlanmış bir online bilet uygulaması: flash sale, yani bin koltuğun aynı saniyede satışa açıldığı an. Uygulamayı Google Cloud üzerine, projenin istediği üç yapı taşıyla kurduk: Kubernetes üzerinde container'lar, bir sanal makine ve Cloud Functions. Hepsi Terraform ile oluşturuluyor.</aside>
+</section>
+<section data-n="2" id="app" class="pg" data-transition="fade">
+<div class="head">
+<svg width="104" height="104" viewBox="0 0 104 104" aria-label="FlashTix logo"><g transform="scale(3.25)"><rect width="32" height="32" rx="6" fill="#FFC83D"/><g transform="translate(8 8) scale(0.6667)"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" fill="#17183B" stroke="#17183B" stroke-width="2" stroke-linejoin="round"/></g></g></svg>
+<h2>What FlashTix Does</h2>
+</div>
+<div class="pillars">
+<div class="pillar in" style="--i:0"><div class="pi"><span class="x-icon"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></svg></span></div><p class="pl">Find an event</p><p class="pd">Event list, seat map and live availability</p></div>
+<div class="pillar in" style="--i:1"><div class="pi"><span class="x-icon"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /> <polyline points="12 6 12 12 16 14" /></svg></span></div><p class="pl">Hold seats and pay</p><p class="pd">Up to 6 seats are locked for 10 minutes</p></div>
+<div class="pillar in" style="--i:2"><div class="pi"><span class="x-icon"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" /> <path d="m9 12 2 2 4-4" /></svg></span></div><p class="pl">Get the ticket</p><p class="pd">A PDF ticket with a QR code, and a daily sales report</p></div>
+</div>
+<p class="punch in" style="--i:3">1,000 seats open at the same second. <b>No seat is ever sold twice.</b></p>
+<aside>Kullanıcının yaptığı üç şey var. Gezinme: catalog servisi etkinlikleri ve koltuk haritalarını sunuyor, bunlar Redis'te cache'leniyor. Satın alma: booking servisi koltukları bir Redis Lua script'i ile atomik olarak tutuyor, ya hepsi ya hiçbiri, 10 dakika boyunca (HOLD_TTL_SECONDS=600, MAX_SEATS_PER_BOOKING=6). Sonrası: PDF bilet asenkron olarak üretiliyor, organizatörler için de günlük rapor yazılıyor. Aynı koltuğun iki kez satılmasını iki koruma engelliyor: Redis'teki hold ve son kontrol olarak Postgres'teki UNIQUE(event_id, seat_id) kısıtı. Flash sale demo etkinliğinde 1.000 koltuk var (scripts/seed.py). Uygulama kodu bizim önceki projemiz; bu projenin konusu bulut tasarımı.</aside>
+</section>
+<section data-n="3" id="architecture" class="pg" data-transition="fade">
+<div class="head" style="margin-bottom:36px"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Cloud Infrastructure</h2></div>
+<!-- U 0,170,190,100  C 250,160,210,120  G(zone) 520,40,600,360  D 548,170,180,100  E 808,110,284,220  F 808,470,284,120  H 1180,170,200,100  I 1424,170,240,100  J 1424,330,240,100  K 1150,470,230,120  L 1424,470,240,120 -->
+<div class="host">
+<div class="zone" style="left:520px; top:40px; width:600px; height:360px"><p class="zt">GKE Standard · 1–6 nodes</p></div>
+<div class="node" style="left:0; top:170px; width:190px; height:100px"><p class="nt">Users</p><p class="ns">browser</p></div>
+<div class="node" style="left:250px; top:160px; width:210px; height:120px"><p class="nt">Load balancer</p><p class="ns">one public IP</p></div>
+<div class="node n-k8s" style="left:548px; top:170px; width:180px; height:100px"><p class="nt">Gateway</p><p class="ns">nginx</p></div>
+<div class="node n-k8s" style="left:808px; top:110px; width:284px; height:220px"><p class="nt">auth</p><p class="nt">catalog</p><p class="nt">booking</p><p class="nt">frontend</p><p class="ns">Deployments + HPA</p></div>
+<div class="node n-vm" style="left:808px; top:470px; width:284px; height:120px"><p class="nt">data-vm</p><p class="ns">PostgreSQL + Redis</p></div>
+<div class="node n-fn" style="left:1180px; top:170px; width:200px; height:100px"><p class="nt">Pub/Sub</p><p class="ns">topic + DLQ</p></div>
+<div class="node n-fn" style="left:1424px; top:170px; width:240px; height:100px"><p class="nt">ticket-pdf</p><p class="ns">Cloud Function</p></div>
+<div class="node n-fn" style="left:1424px; top:330px; width:240px; height:100px"><p class="nt">Storage</p><p class="ns">private bucket</p></div>
+<div class="node n-fn" style="left:1150px; top:470px; width:230px; height:120px"><p class="nt">daily-report</p><p class="ns">Cloud Function</p></div>
+<div class="node n-fn" style="left:1424px; top:470px; width:240px; height:120px"><p class="nt">Scheduler</p><p class="ns">every night</p></div>
+<svg class="conn" aria-hidden="true"><polyline points="190.0,220.0 232.0,220.0"/><polygon points="250.0,220.0 232.0,228.0 232.0,212.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="460.0,220.0 530.0,220.0"/><polygon points="548.0,220.0 530.0,228.0 530.0,212.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="728.0,220.0 790.0,220.0"/><polygon points="808.0,220.0 790.0,228.0 790.0,212.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="950.0,330.0 950.0,452.0"/><polygon points="950.0,470.0 942.0,452.0 958.0,452.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="1092.0,220.0 1162.0,220.0"/><polygon points="1180.0,220.0 1162.0,228.0 1162.0,212.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="1380.0,220.0 1406.0,220.0"/><polygon points="1424.0,220.0 1406.0,228.0 1406.0,212.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="1544.0,270.0 1544.0,312.0"/><polygon points="1544.0,330.0 1536.0,312.0 1552.0,312.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="1424.0,530.0 1398.0,530.0"/><polygon points="1380.0,530.0 1398.0,522.0 1398.0,538.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="1150.0,530.0 1110.0,530.0"/><polygon points="1092.0,530.0 1110.0,522.0 1110.0,538.0"/></svg>
+<svg class="conn" aria-hidden="true"><polyline points="1265.0,470.0 1265.0,380.0 1406.0,380.0"/><polygon points="1424.0,380.0 1406.0,388.0 1406.0,372.0"/></svg>
+</div>
+<p class="legend">White: Kubernetes · Yellow: the virtual machine · Navy: serverless and managed services</p>
+<aside>İstek yolu, soldan sağa: kullanıcılar (ve Locust yük üreticimiz) tek bir L4 load balancer'a geliyor, o da GKE cluster'ı içindeki nginx gateway'e iletiyor. Gateway dört Deployment'a yönlendiriyor: auth, catalog, booking ve frontend. API servisleri data-vm ile private IP üzerinden konuşuyor: PostgreSQL 16 asıl veri kaynağı, Redis 7 koltuk kilitlerini ve catalog cache'ini tutuyor. Event yolu, sağ üst: satın almadan sonra booking servisi Pub/Sub'a bir booking.confirmed event'i yayınlıyor. Push subscription ticket-pdf Cloud Function'ını çağırıyor, o da PDF'i private bir Cloud Storage bucket'ına yazıyor. Sağ alt: Cloud Scheduler her gece İstanbul saatiyle 03:00'te daily-report function'ını çağırıyor; function veritabanını Direct VPC egress üzerinden okuyor ve aynı bucket'a bir CSV yazıyor. Booking servisi biletleri ve raporları kullanıcıya yine bu bucket'tan aktarıyor.</aside>
+</section>
+<section data-n="4" id="vpc" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>VPC</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li>Custom VPC network: <b>flashtix-vpc</b></li>
+<li>One subnet for nodes, pods and services: <b>VPC-native cluster</b></li>
+<li>Firewall lets only the cluster reach <b>Postgres</b> and <b>Redis</b></li>
+<li>No public IPs inside: <b>Cloud NAT</b> for outbound, SSH only through <b>IAP</b></li>
+</ul></div>
+<img class="pic" src="assets/vpc.png" alt="VPC network icon">
+</div>
+<aside>Ağ ile başlıyoruz. Tek bir custom VPC ve tek bir subnet var: 10.10.0.0/24. Pod'lar 10.20.0.0/16, servisler 10.30.0.0/20 aralığını secondary range olarak alıyor; VPC-native bir GKE cluster'ının ihtiyacı bu. Load balancer dışında hiçbir şeyin public IP'si yok, bu yüzden paket kurulumları için dışarı çıkışı Cloud NAT sağlıyor. İki firewall kuralı var: data VM'deki 5432 ve 6379 portları yalnızca subnet'ten ve pod aralığından gelen trafiği kabul ediyor, SSH ise yalnızca Identity-Aware Proxy üzerinden mümkün (35.235.240.0/20). Kaynak: infra/terraform/network.tf ve variables.tf.</aside>
+</section>
+<section data-n="5" id="vm" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>VM</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li>Single Compute Engine VM running Ubuntu: <b>data-vm</b></li>
+<li>e2-standard-2, 20 GB disk, <b>internal IP only</b></li>
+<li>Runs <b>PostgreSQL 16</b> and <b>Redis 7</b>: our whole data tier</li>
+<li>Set up by a <b>startup script</b>; passwords come from Secret Manager</li>
+</ul></div>
+<img class="pic" src="assets/compute.png" alt="Compute Engine icon">
+</div>
+<aside>VM'in gerçek bir işlevi var: veri katmanının tamamı burada. PostgreSQL 16; kullanıcıları, etkinlikleri ve rezervasyonları üç ayrı veritabanında tutuyor, her birinin kendi owner rolü var ve PUBLIC bağlantıları reddediliyor. Dördüncü rol olan report_reader salt okunur ve günlük rapor function'ı tarafından kullanılıyor. Redis 7 koltuk hold'larını ve catalog cache'ini tutuyor. VM tamamen bir startup script ile yapılandırılıyor; script her açılışta çalışıyor ve idempotent. Şifreleri instance metadata'dan değil, Secret Manager'dan çekiyor. pg_hba yalnızca VPC aralıklarına scram-sha-256 ile izin veriyor, max_connections 300. Redis şifreli, her saniye AOF yazıyor ve maxmemory-policy noeviction, yani bir hold asla sessizce kaybolmuyor. Makine e2-standard-2: iki dedicated vCPU. Başta e2-medium'du; paylaşımlı çekirdek, altı node'un arkasındaki Postgres ve Redis'e az geldiği için büyüttük. Managed veritabanı yerine kendi yönettiğimiz bir VM seçtik; böylece VM sistemin çalışan bir parçası ve ayarlarını biz belirliyoruz. Kaynak: infra/terraform/vm.tf, variables.tf, scripts/data-vm-startup.sh.</aside>
+</section>
+<section data-n="6" id="gke" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>GKE</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li>Zonal GKE Standard cluster in VPC-native mode: <b>flashtix</b></li>
+<li>Node pool of e2-standard-2 machines: <b>main</b></li>
+<li>Cluster Autoscaler with a range of <b>1 to 6 nodes</b></li>
+<li>Private nodes under a limited service account: <b>gke-nodes</b></li>
+</ul></div>
+<img class="pic" src="assets/gke.png" alt="Google Kubernetes Engine icon">
+</div>
+<aside>Cluster GKE Standard, zonal, us-central1-a bölgesinde. Standard mod, node'ları ve Cluster Autoscaler'ı görüp kontrol edebildiğimiz anlamına geliyor; deneyler için buna ihtiyacımız var. Node'lar private ve yalnızca image çekip log ve metrik yazabilen ayrı bir service account ile çalışıyor. Node pool 1 ile 6 e2-standard-2 node arasında otomatik ölçekleniyor. Tepe boyut 16 vCPU: altı node 12, data VM 2, Locust VM 2. Başta hesap Free Trial'dı ve aynı anda 8 vCPU veriyordu, o yüzden üst sınır 2 node'du; ilk kapasite testinde iki node yaklaşık 200 kullanıcıda CPU'suz kaldı, ardından tam hesaba geçtik. Bilinmesi iyi olan bir detay: Cluster Autoscaler CPU kullanımına bakmıyor; request'i hiçbir node'a sığmayan pod varsa node ekliyor. Release channel REGULAR. Kaynak: infra/terraform/gke.tf, variables.tf; boyutlandırma docs/cloud-runbook.md bölüm 2'den.</aside>
+</section>
+<section data-n="7" id="workloads" class="pg" data-transition="fade">
+<div class="head"><img src="assets/k8s.png" alt="Kubernetes logo"><h2>Kubernetes Workloads</h2></div>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:20%">Deployment</th><th style="width:44%">What it does</th><th style="width:18%">CPU request</th><th style="width:18%">Replicas</th></tr>
+<tr><td>gateway</td><td>nginx: routing and rate limiting</td><td>50m</td><td>1 to 4</td></tr>
+<tr><td>auth</td><td>Sign-up, login, JWT</td><td>400m</td><td>1 to 8</td></tr>
+<tr><td>catalog</td><td>Events and seat maps, cached in Redis</td><td>200m</td><td>1 to 6</td></tr>
+<tr><td>booking</td><td>Seat holds, purchases, ticket events</td><td>400m</td><td>1 to 8</td></tr>
+<tr><td>frontend</td><td>The React app as static files</td><td>25m</td><td>1</td></tr>
+</table>
+<ul class="pts-s mt40">
+<li><b>HPA</b> on CPU with a 70% target: fast to scale up, 5 minutes before scaling down</li>
+<li><b>Probes</b> on every pod: no traffic until the pod is ready</li>
+</ul>
+<aside>Cluster içinde flashtix namespace'inde beş Deployment var. Gateway kendi nginx'imiz ve LoadBalancer tipindeki tek Service. Auth, catalog ve booking FastAPI servisleri; frontend statik bir React build'i. Dört Deployment'ta CPU kullanımına göre yüzde 70 hedefli bir HorizontalPodAutoscaler var; frontend'de HPA yok. Auth ve booking 400 millicore request ile 8 pod'a, catalog 200 millicore ile 6 pod'a, gateway 4 pod'a kadar çıkabiliyor. Request'leri bilerek büyük tuttuk: Cluster Autoscaler node'u request'e göre eklediği için, küçük request'lerle bütün pod'lar iki node'a sığıyordu ve yeni node hiç gelmiyordu. Daha çok ve daha küçük pod'a gitmedik, çünkü her pod Postgres'e 10 bağlantı açabiliyor ve sınır 300. Scale-up'ta stabilization window yok ve pod sayısı her 15 saniyede iki katına çıkabiliyor; scale-down ise 300 saniye bekliyor, böylece sistem sürekli açılıp kapanmıyor. Her API pod'unda /readyz üzerinde startup ve readiness probe, /healthz üzerinde liveness probe var. Config, Terraform'un ürettiği ve kustomize'ın uyguladığı bir ConfigMap ve Secret'lardan geliyor. Bilinmesi iyi olan bir Kubernetes detayı: nginx DNS search domain'lerini yok sayıyor, bu yüzden gateway tam servis adlarını ve resolver olarak kube-dns IP'sini kullanıyor. Kaynak: infra/k8s/base/*.yaml, docs/cloud-runbook.md bölüm 2.</aside>
+</section>
+<section data-n="8" id="registry" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Artifact Registry</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li>Docker repository for our container images: <b>flashtix</b></li>
+<li>One image per service: auth, catalog, booking, gateway, frontend</li>
+<li>Tagged with the <b>git commit</b>, so we know what is running</li>
+<li>GKE nodes only have permission to <b>pull</b></li>
+</ul></div>
+<img class="pic" src="assets/registry.png" alt="Artifact Registry icon">
+</div>
+<aside>Image'lar flashtix adlı bir Artifact Registry Docker repository'sinde duruyor. Her servis için bir image var, ayrıca bir deneyde kullandığımız monolith image'ı. Apple Silicon üzerinde build ettiğimiz için image'lar buildx ile linux/amd64 için üretiliyor ve git short SHA ile etiketleniyor. Node service account'u registry'den yalnızca okuyabiliyor, bir cleanup policy de en yeni beş versiyonu tutuyor. Kaynak: infra/terraform/registry.tf, Makefile.</aside>
+</section>
+<section data-n="9" id="storage" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Storage</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li>One bucket for tickets and reports: <b>&lt;project&gt;-files</b></li>
+<li><b>Private</b>: public access is blocked</li>
+<li>Users download through the booking service, which checks ownership first</li>
+<li>Two more buckets: function source code and the Terraform state</li>
+</ul></div>
+<img class="pic" src="assets/storage.png" alt="Cloud Storage icon">
+</div>
+<aside>Dosyalar tek bir private bucket'ta duruyor; uniform access açık ve public access prevention zorunlu. Ticket function'ı biletleri, report function'ı raporları yazıyor, booking servisinin ise yalnızca okuma yetkisi var. Signed URL kullanmıyoruz: booking servisi rezervasyonun kullanıcıya ait olduğunu kontrol edip dosyayı kendisi aktarıyor; bu, laptop'taki kod yolunun aynısı. İki bucket daha var: biri Cloud Function kaynak kodunun zip'i için, diğeri paylaşılan Terraform state'i için versiyonlu bir bucket. Kaynak: infra/terraform/storage.tf, functions.tf.</aside>
+</section>
+<section data-n="10" id="functions" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Functions</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li>Pub/Sub topic for every purchase: <b>booking-confirmed</b></li>
+<li>Gen 2 Cloud Function in Python renders the PDF ticket: <b>ticket-pdf</b></li>
+<li>A second function writes the daily sales report: <b>daily-report</b></li>
+<li>Failed messages are retried, then go to a <b>dead-letter topic</b></li>
+</ul></div>
+<img class="pic" src="assets/functions.png" alt="Cloud Functions icon">
+</div>
+<aside>Serverless kısımda Python 3.12 ile yazılmış iki gen2 Cloud Function var. ticket-pdf her satın almadan sonra Pub/Sub üzerinden tetikleniyor ve PDF bileti üretiyor. daily-report her gece Cloud Scheduler tarafından tetikleniyor ve günün satışlarını bir CSV'ye yazıyor. PDF üretimi ani yük gelen bir iş, bu yüzden pod değil function: boştayken maliyeti yok ve booking istekleriyle CPU için yarışmıyor. Bir sonraki slayt iki akışı adım adım gösteriyor. Kaynak: infra/terraform/pubsub.tf, functions.tf, functions/.</aside>
+</section>
+<section data-n="11" id="flow" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Event Flow</h2></div>
+<p class="chain-label">After every purchase</p>
+<div class="chain">
+<p class="step step-k8s">1. Booking service publishes an event</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-fn">2. Pub/Sub topic</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-fn">3. Push subscription calls the function</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-fn">4. ticket-pdf renders the PDF</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-fn">5. Saved in the bucket</p>
+</div>
+<p class="chain-label mt72">Every night at 03:00</p>
+<div class="chain">
+<p class="step step-fn">1. Cloud Scheduler calls the function</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-fn">2. daily-report runs</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-vm">3. Reads data-vm with a read-only user</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step step-fn">4. CSV saved in the bucket</p>
+</div>
+<aside>Birinci yol: satın almadan sonra booking servisi bir Pub/Sub topic'ine booking.confirmed event'i yayınlıyor. Push subscription bunu ticket-pdf function'ına HTTP üzerinden bir OIDC token ile iletiyor, yani function'ı yalnızca Pub/Sub çağırabiliyor; ingress sadece internal. Function mesajı çözüyor, doğruluyor, PDF'i üretiyor ve bucket'a yazıyor. Anlatılması gereken kısım hata yönetimi: bozuk bir mesaj 204 döndürüyor, çünkü tekrar denemek onu düzeltemez; storage hatası 500 döndürüyor, böylece Pub/Sub 10 ile 600 saniye arasında backoff ile tekrar deniyor ve 5 teslim denemesinden sonra mesaj dead-letter topic'ine gidiyor. Yazma idempotent, yani aynı mesajın iki kez gelmesi zarar vermiyor. Eventarc yerine push subscription seçtik, çünkü dead-letter queue bağlamak kolay. İkinci yol: Cloud Scheduler daily-report'u Europe/Istanbul saatiyle 03:00'te çağırıyor. Function, VPC connector olmadan Direct VPC egress ile VM'in private IP'sine ulaşıyor, Secret Manager'dan gelen URL ile salt okunur report_reader rolüyle bağlanıyor ve bir CSV yazıyor.</aside>
+</section>
+<section data-n="12" id="identity" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Identity and Secrets</h2></div>
+<div class="body">
+<div class="left"><ul class="pts">
+<li><b>No key files</b> anywhere in the project</li>
+<li>The booking pod uses <b>Workload Identity</b> to reach Pub/Sub and Storage</li>
+<li>One service account per component, each with minimal roles</li>
+<li>Terraform generates every password and the <b>JWT signing key</b>: Secret Manager for the VM and the report function, Kubernetes Secrets for the pods</li>
+</ul></div>
+<div class="bigwrap"><span class="x-icon"><svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" /> <path d="m21 2-9.6 9.6" /> <circle cx="7.5" cy="15.5" r="5.5" /></svg></span></div>
+</div>
+<aside>Gurur duyduğumuz bir nokta: projede tek bir service account key dosyası yok. Booking pod'u Workload Identity kullanıyor: flashtix/booking-service Kubernetes service account'u, booking-svc Google service account'una bağlı ve onun tam olarak iki yetkisi var: topic üzerinde publisher, bucket üzerinde object viewer. Diğer her bileşenin de yalnızca ihtiyacı kadar yetkiye sahip kendi service account'u var. Function'lar internal-only ve yalnızca push-invoker ile report-scheduler account'ları tarafından çağrılabiliyor; her çağrı bir OIDC token ile imzalanıyor. Secret'lar: veritabanı ve Redis şifreleri, organizatör şifresi ve JWT imzalama anahtar çifti Terraform tarafından üretiliyor; kimse elle yazmıyor. Secret Manager'da iki secret var: VM'in açılışta okuduğu data-vm-env ve rapor function'ının okuduğu veritabanı URL'i. Pod'lar ise aynı değerleri deploy sırasında Terraform'un ürettiği Kubernetes Secret'larından alıyor. JWT konusunda dikkat: Terraform'un ürettiği şey kullanıcı token'ları değil, o token'ları imzalayan RS256 anahtar çifti. Token'ları her girişte auth servisi private key ile imzalayıp üretiyor; private key yalnızca auth pod'una mount ediliyor, catalog ve booking sadece public key ile doğruluyor. Üretilen dosyalar gitignore'da.</aside>
+</section>
+<section data-n="13" id="terraform" class="pg" data-transition="fade">
+<div class="head"><img src="assets/terraform.png" alt="Terraform logo"><h2>Terraform</h2></div>
+<ul class="pts">
+<li>Everything on the previous slides is created by Terraform. End to end:</li>
+</ul>
+<div class="chain">
+<p class="step"><b>1. make tf-apply</b><br>Network, VM, GKE, registry, buckets, Pub/Sub, functions</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step"><b>2. make images</b><br>Build and push the container images</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step"><b>3. make deploy</b><br>Apply the Kubernetes manifests</p>
+<svg class="link conn-inline" viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><line x1="0" y1="12" x2="32" y2="12" stroke="#17183B" stroke-width="3"/><polygon points="48,12 30,4 30,20" fill="#17183B"/></svg>
+<p class="step"><b>4. make cloud-smoke</b><br>Buy a ticket end to end</p>
+</div>
+<ul class="pts mt56">
+<li><b>make cloud-down</b> stops everything billable; <b>make cloud-up</b> brings it back</li>
+<li>Test settings are Terraform variables too, so every run is reproducible</li>
+</ul>
+<aside>Gördüğünüz her şey Terraform; infra/terraform altında kaynak tipi başına bir dosya var ve state versiyonlu bir GCS bucket'ında paylaşılıyor. Deployment dört make hedefinden oluşuyor: tf-apply altyapıyı oluşturuyor, images build edip push ediyor, deploy kustomize overlay'ini uyguluyor, cloud-smoke ise bilet satın alıp PDF'i bekleyen uçtan uca bir test çalıştırıyor. Terraform Kubernetes config ve secret'larını da üretiyor, böylece cluster config'i her zaman altyapıyla uyumlu. Maliyet kontrolü için tek bir değişken, stack_up, ücretli olan her şeyi kapatıp açıyor; her oturumdan sonra cloud-down çalıştırıyoruz. Uygulama kodu lokalde ve bulutta aynı: EVENT_BACKEND http ile pubsub arasında, STORAGE_BACKEND local ile gcs arasında geçiş yapıyor. GitHub Actions her pull request'te Python, frontend ve uçtan uca testlerin yanında terraform fmt ve validate kontrolü yapıyor.</aside>
+</section>
+<section data-n="14" id="loadtest" class="pg" data-transition="fade">
+<div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Locust: Test Design</h2></div>
+<table class="tbl">
+<tr class="tbl-head"><th style="width:20%">User type</th><th style="width:14%">Share</th><th style="width:66%">What they do</th></tr>
+<tr><td>Browser</td><td>70%</td><td>Lists events, opens one, checks seat availability</td></tr>
+<tr><td>Buyer</td><td>25%</td><td>Logs in, holds 1 to 4 seats, pays, waits for the PDF ticket</td></tr>
+<tr><td>Registrant</td><td>5%</td><td>Signs up and logs in</td></tr>
+</table>
+<div class="shapes mt56">
+<div class="shape"><svg width="480" height="130" viewBox="0 0 480 130" aria-label="Load rising in steps"><path d="M6 124 H474" stroke="#DADCE8" stroke-width="2" fill="none"/><path d="M10 118 H70 V100 H130 V82 H190 V64 H250 V46 H310 V28 H370 V12 H470" stroke="#17183B" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><p class="sn">Ramp</p><p class="sd">50 more users every minute: finds the capacity</p></div>
+<div class="shape"><svg width="480" height="130" viewBox="0 0 480 130" aria-label="Load rising quickly and staying flat"><path d="M6 124 H474" stroke="#DADCE8" stroke-width="2" fill="none"/><path d="M10 118 L60 40 H470" stroke="#4B4FA8" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><p class="sn">Steady</p><p class="sd">A fixed load for 10 minutes: compares settings</p></div>
+<div class="shape"><svg width="480" height="130" viewBox="0 0 480 130" aria-label="Low load, then a sudden jump"><path d="M6 124 H474" stroke="#DADCE8" stroke-width="2" fill="none"/><path d="M10 112 H180 L196 12 H470" stroke="#D93B3B" stroke-width="6" fill="none" stroke-linejoin="round" stroke-linecap="round"/></svg><p class="sn">Flash sale</p><p class="sd">20 users, then 1,000 within 10 seconds</p></div>
+</div>
+<aside>Değerlendirme için Locust ile üç tip kullanıcıyı 70, 25 ve 5 ağırlıklarıyla simüle ediyoruz. Browser'lar yalnızca okuyor. Buyer'lar yazma yolunun tamamından geçiyor: hold, satın alma, ardından PDF bilet indirilebilir olana kadar sorgulama; böylece satın almadan bilete kadar geçen süreyi Pub/Sub, function ve storage dahil ölçüyoruz. Registrant'lar auth servisini zorluyor, çünkü bcrypt CPU açısından ağır. Beklenen cevaplar hata sayılmıyor: 409 koltuk zaten alınmış, 403 satış henüz açılmamış, 429 rate limit. Üç yük şekli var: kapasiteyi bulmak için ramp, ayarları karşılaştırmak için sabit yük ve etkinliğin açıldığı anda 1.000 kullanıcının 10 saniye içinde geldiği flash sale. Locust aynı zone'daki tek bir Spot e2-standard-2 VM üzerinde çalışıyor, asla laptop'tan değil; böylece internet gecikmesi sayılara karışmıyor. Her koşu Locust istatistiklerini, her 5 saniyede kubectl'den HPA ve CPU metriklerini, VM, Pub/Sub ve function için Cloud Monitoring metriklerini ve bir config snapshot'ını topluyor. Bağımsız değişkenler: kullanıcı sayısı, HPA hedefi, function max instance, mimari, node sayısı, cache, probe'lar. Bağımlı değişkenler: latency yüzdelikleri, throughput, hata oranı, CPU ve bellek, replica sayısı, bilet gecikmesi.</aside>
+</section>
+<section data-n="15" id="e1" class="pg" data-transition="fade">
+<div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E1: Capacity</h2></div>
+<div class="test">
+<div class="setup">
+<p class="q">At how many users does the system saturate, and what breaks first?</p>
+<ul class="pts-s">
+<li><b>Ramp:</b> 100 more users every 60 s, up to 1200</li>
+<li><b>Fixed:</b> HPA target 70%, up to 6 nodes</li>
+<li><b>Watch:</b> p95 latency, failures, RPS, CPU</li>
+</ul>
+</div>
+<div class="empty"><p class="et">Results</p></div>
+</div>
+<aside>E1 kapasite testi. Yükü her dakika 100 kullanıcı artırarak 1200'e çıkarıyoruz ve p95 latency'nin ya da hata oranının nerede yukarı kırıldığına bakıyoruz. O nokta kapasite, buna C diyelim. Bu test ilk darboğazı da gösteriyor: bir servisin CPU'su, 6 node sınırındaki node pool ya da data VM. Sonraki sabit yük deneyleri bu noktanın altında, 150 kullanıcıyla koşuyor; yani sistem yük altında ama çökmüyor. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+</section>
+<section data-n="16" id="e6" class="pg" data-transition="fade">
+<div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E6: Function Scaling</h2></div>
+<div class="test">
+<div class="setup">
+<p class="q">When 1,000 seats sell out in seconds, how fast do the tickets arrive?</p>
+<ul class="pts-s">
+<li><b>Change:</b> ticket-pdf max instances 1, 5, 20</li>
+<li><b>Load:</b> flash sale, 1,000 users within 10 s</li>
+<li><b>Watch:</b> purchase-to-PDF time, Pub/Sub backlog</li>
+</ul>
+</div>
+<div class="empty"><p class="et">Results</p></div>
+</div>
+<aside>E6 serverless kısma bakıyor. Flash sale'de 1.000 koltuğun tamamı saniyeler içinde satılıyor, dolayısıyla Pub/Sub'a bir anda çok sayıda booking.confirmed event'i geliyor. ticket-pdf function'ını 1, 5 ve 20 instance ile sınırlıyoruz ve alıcının PDF için ne kadar beklediğini, Pub/Sub backlog'unun ne kadar büyüdüğünü ve en eski mesajın ne kadar yaşlandığını ölçüyoruz. Test ettiğimiz beklenti: tek instance ile kuyruk yükü emiyor, biletler geç geliyor ama hiçbiri kaybolmuyor; daha fazla instance kuyruğu daha hızlı boşaltıyor. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+</section>
+<section data-n="17" id="e2" class="pg" data-transition="fade">
+<div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E2: HPA Target</h2></div>
+<div class="test">
+<div class="setup">
+<p class="q">What does a lower CPU target buy in latency, and what does it cost in pods?</p>
+<ul class="pts-s">
+<li><b>Change:</b> HPA CPU target 50%, 70%, 90%</li>
+<li><b>Load:</b> steady for 10 minutes at 150 users, below the knee from E1</li>
+<li><b>Watch:</b> p95 latency, replicas over time</li>
+</ul>
+</div>
+<div class="empty"><p class="et">Results</p></div>
+</div>
+<aside>E2 klasik autoscaling ödünleşimi. Yüzde 50 gibi düşük bir CPU hedefi pod'ları erken ekliyor; latency düşük kalmalı ama daha fazla pod kullanılıyor. Yüzde 90 gibi yüksek bir hedef daha ucuz ama geç tepki veriyor. Aynı sabit yükü, 150 kullanıcıyı, yüzde 50, 70 ve 90 ile çalıştırıp p95 latency'yi, maliyeti temsil eden pod-saniye ile karşılaştırıyoruz. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+</section>
+<section data-n="18" id="e7" class="pg" data-transition="fade">
+<div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E7: Monolith vs Microservices</h2></div>
+<div class="test">
+<div class="setup">
+<p class="q">Under the same load, which one uses less CPU, and which one is faster?</p>
+<ul class="pts-s">
+<li><b>Change:</b> three services, or the same code as one monolith</li>
+<li><b>Load:</b> the same steady load as E2</li>
+<li><b>Watch:</b> total CPU, pod count, p95 latency</li>
+</ul>
+</div>
+<div class="empty"><p class="et">Results</p></div>
+</div>
+<aside>E7 aynı kodla iki mimariyi karşılaştırıyor. Uygulama üç microservice olarak da, aynı router'ları mount eden tek bir monolith process olarak da çalışabiliyor; bir Terraform değişkeni gateway'i değiştiriyor ve ayrı bir kustomize overlay'i deploy ediyor. Aynı sabit yük altında toplam CPU'yu, pod sayısını, p95 latency'yi ve HPA'nın tepkisini karşılaştırıyoruz. İlginç soru, bağımsız ölçeklemenin karşılığını verip vermediği: microservice'lerde yalnızca yoğun olan servis pod alıyor, monolith ise her şeyi birlikte ölçekliyor. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+</section>
+<section data-n="19" id="extra" class="pg" data-transition="fade">
+<div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>More Tests: E3, E4, E8</h2></div>
+<table class="tbl tbl-l">
+<tr class="tbl-head"><th style="width:22%">Test</th><th style="width:26%">We change</th><th style="width:34%">Question</th><th style="width:18%">Result</th></tr>
+<tr><td>E3 · Cold or warm start</td><td>1 or 2 nodes ready when the sale opens</td><td>How long do users see errors while a node is added?</td><td></td></tr>
+<tr><td>E4 · Catalog cache</td><td>Redis cache on or off</td><td>How do latency and the VM’s CPU change?</td><td></td></tr>
+<tr><td>E8 · Readiness probes</td><td>Probes on or off</td><td>How many requests fail while new pods start?</td><td></td></tr>
+</table>
+<aside>Her biri tek bir şeyi değiştiren üç küçük deney. E3: flash sale anında ikinci node'un zaten hazır olması fark ediyor mu? Cold start'ta tek node var ve pod'lar beklerken Cluster Autoscaler'ın bir node daha eklemesi gerekiyor; warm start'ta iki node hazır. E4: Redis catalog cache'ini kapatıyoruz, böylece her catalog okuması Postgres'e gidiyor; latency'ye ve data VM'in CPU'suna bakıyoruz. E8: startup ve readiness probe'larını kaldırıyoruz, böylece yeni pod'lar container başlar başlamaz, henüz cevap veremeden trafik alıyor; scale-up sırasındaki başarısız istekleri sayıyoruz. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+</section>
+<section data-n="20" id="cost" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Cost Analysis</h2></div>
+<div class="two">
+<div class="col">
+<h3>Budget</h3>
+<ul class="pts-s">
+<li>Trial credit: <b>$300</b></li>
+<li>Our own ceiling: <b>$120</b></li>
+<li>Planned total: about <b>$51–56</b> (estimate)</li>
+<li>Actual spend: <b>[$__]</b> (from the Billing report)</li>
+</ul>
+</div>
+<div class="col">
+<h3>How we keep it low</h3>
+<ul class="pts-s">
+<li><b>Budget alerts</b> were the first thing we created</li>
+<li><b>make cloud-down</b> after every session; idle costs about $0.18 per hour, a load test up to $0.55 (estimates)</li>
+<li>Small when idle: one node, zonal cluster, Spot VM for Locust, one load balancer</li>
+</ul>
+</div>
+</div>
+<p class="small mt56">Planned total and hourly rates are estimates from docs/HANDOFF.md, not billing data.</p>
+<aside>Proje 300 dolarlık deneme kredisinin içinde kalmak zorunda. Hesabı daha fazla vCPU için tam hesaba çevirdik; bu yüzden krediyi aşan ya da kredi bittikten sonraki her harcama karta yansıyor. Kendimize 120 dolarlık daha düşük bir tavan koyduk; bu yüzde 40 uyarısına denk geliyor. Geliştirme, yük testleri ve demo için planlanan toplam yaklaşık 51 ile 56 dolar; bu liste fiyatlarından bir tahmin, Billing raporundaki gerçek rakam dördüncü maddeye yazılacak [doldurulacak]. Maliyeti üç şey düşük tutuyor. Birincisi, budget alert'leri diğer tüm kaynaklardan önce oluşturuldu. İkincisi, stack oturumlar arasında kapalı: tek bir komut VM'i durduruyor, node'ları sıfıra indiriyor ve load balancer'ı kaldırıyor; geriye yalnızca diskler ve saklanan dosyalar kalıyor. Açıkken boşta saati yaklaşık 0,18 dolar, yük testinin tepesinde altı node ve Locust VM ile yaklaşık 0,55 dolar; ikisi de liste fiyatından tahmin. Üçüncüsü, boştaki tasarım bilerek küçük: tek node, zonal cluster, e2 makineler, Locust için Spot VM, servis başına değil tek bir L4 load balancer, Postgres ve Redis tek VM'de.</aside>
+</section>
+<section data-n="21" id="close" class="cover">
+<div class="cover-wrap">
+<div class="center">
+<div class="logos">
+<img class="l1" src="assets/gcloud.png" alt="Google Cloud logo">
+<svg width="224" height="224" viewBox="0 0 224 224" aria-label="FlashTix logo"><g transform="scale(7)"><rect width="32" height="32" rx="6" fill="#FFC83D"/><g transform="translate(8 8) scale(0.6667)"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z" fill="#17183B" stroke="#17183B" stroke-width="2" stroke-linejoin="round"/></g></g></svg>
+<img class="l3" src="assets/terraform.png" alt="Terraform logo">
+<img class="l3" src="assets/claude.png" alt="Claude logo">
+</div>
+<h1 class="wordmark">Thank you</h1>
+</div>
+<div class="band"><p class="course">Demo and questions</p><p class="names">github.com/koybasimuhittin/flash-tix-cloud</p></div>
+</div>
+<aside>Kapanış: FlashTix istenen üç yapı taşı üzerinde çalışıyor. GKE'deki container'lar HPA ve Cluster Autoscaler ile ölçekleniyor; bir VM veri katmanı; iki Cloud Function biletleri ve raporları hallediyor; hepsini Terraform oluşturuyor. Demoda: flash sale etkinliğini aç, koltukları tut, öde ve Pub/Sub ile function üzerinden gelen PDF bileti indir. Repository'de uygulama kodu, Terraform ve Kubernetes dosyaları, Locust script'leri ve kurulumu tekrarlama adımlarını içeren bir README var.</aside>
+</section>
+</div>
+<div id="notes" hidden></div>
+<div id="bar"></div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = [].slice.call(stage.children);
+  var notes = document.getElementById('notes'), bar = document.getElementById('bar');
+  var i = 0;
+  function fit() {
+    var k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = 'scale(' + k + ') translate(-50%, -50%)';
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, j) { s.hidden = j !== i; });
+    var a = slides[i].querySelector('aside');
+    notes.textContent = a ? a.textContent.trim() : '';
+    bar.textContent = (i + 1) + ' / ' + slides.length + '   \u2190 \u2192 move, N notes';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+  addEventListener('resize', fit);
+  addEventListener('hashchange', function () { show((parseInt(location.hash.slice(1), 10) || 1) - 1); });
+  addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') show(i + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N') notes.hidden = !notes.hidden;
+  });
+  stage.addEventListener('click', function (e) { show(i + (e.clientX < innerWidth / 3 ? -1 : 1)); });
+  addEventListener('beforeprint', function () { slides.forEach(function (s) { s.hidden = false; }); });
+  addEventListener('afterprint', function () { show(i); });
+  fit();
+  show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
