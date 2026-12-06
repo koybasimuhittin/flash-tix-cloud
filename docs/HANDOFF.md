@@ -31,7 +31,7 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | 7: `make cloud-up` / `cloud-down` / `cloud-status` | done 2026-12-06; the full down → up → smoke → down cycle was tested |
 | 8: README cloud section + runbook | partly (`docs/cloud-runbook.md`) |
 | 9: Locust code (`loadtest/`), Spot Locust VM, `make loadtest` | done 2026-12-06. A 60-user trial run worked end to end (0 failures, ticket PDF ≈ 1.1 s after purchase). See `loadtest/README.md`. |
-| 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | **handed to the teammate (2026-12-06)**: [`experiments-guide.md`](experiments-guide.md). E1 started on 2026-12-06 (`loadtest/results/E1/`). E3, E4 and E8 were added on 2026-12-06. Knobs: `make experiment-config VARS=…` (`hpa_cpu_target`, `ticket_fn_max_instances`, `monolith`, `gke_min_nodes`, `catalog_cache_enabled`, `readiness_probes`). |
+| 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | **handed to the teammate (2026-12-06)**: [`experiments-guide.md`](experiments-guide.md). E1 done on 2026-12-06 (`loadtest/results/E1/`): knee ≈ 200 users; first bottleneck booking CPU + the 2-node cap. E3, E4 and E8 were added on 2026-12-06. Knobs: `make experiment-config VARS=…` (`hpa_cpu_target`, `ticket_fn_max_instances`, `monolith`, `gke_min_nodes`, `catalog_cache_enabled`, `readiness_probes`). |
 | 11: report, ≤2-min video, presentation | todo (the user writes the text; the agent makes charts/diagrams and checks numbers) |
 
 ## 3. Continue on a new laptop

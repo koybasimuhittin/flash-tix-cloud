@@ -51,7 +51,14 @@ make cloud-down          # ~3 min. Ends with cloud-status: expect data-vm TERMIN
 
 Each `make loadtest` creates a fresh event and waits until every HPA is back at its minimum replicas. Then it runs Locust on the VM with no manual steps and copies everything to `loadtest/results/<exp>/<timestamp>-<label>/`. A run takes its shape's duration plus ~2 min. **Run every configuration twice.** Don't touch the cluster during a run.
 
-**E1 (capacity), already done on 2026-12-06 if `loadtest/results/E1/` has two runs.** Look at `run.png` of those runs. The point where p95 or failures bend upwards is the capacity: call it `C` users. Use about **0.6 × C** as `USERS` for E2 and E7, so the system is loaded but not failing. (If E1 is missing: `make loadtest exp=E1 label=run1 SHAPE=ramp STEP=50 STEP_S=60 USERS=800`, then the same with `label=run2`.)
+**E1 (capacity): done on 2026-12-06**, two runs in `loadtest/results/E1/`. Findings:
+- **The knee is at ≈ 200 users (≈ 100 req/s).** Up to 200 users p95 stays at 0.1–0.8 s with 0 failures. From 250 users on, throughput *falls* and p95 climbs to 4–35 s. Failures (504/502 from the gateway) start at 350–450 users.
+- **First bottleneck: booking-service CPU, then the cluster's CPU ceiling.**
+  - auth and booking reach their max of 4 replicas within ~2 min, and the Cluster Autoscaler is at its max of 2 nodes (the trial's 8-vCPU cap), so nothing more can scale.
+  - booking uses ≈ 2 cores and auth (bcrypt) ≈ 1.5–2.5 cores of the ≈ 3.8 the nodes can give.
+  - Almost all failures are `GET /api/booking/events/{id}/availability`. Its answer lists every sold and held seat, so it grows as the 20,000-seat event sells.
+- **Not the bottleneck:** data-vm CPU ≤ 19 % (Postgres + Redis), the Locust VM ≤ 11 %, and Pub/Sub (backlog ≤ 7 messages).
+- **So E2, E4 and E7 use `USERS=150`:** below the knee (p95 ≈ 0.2 s, no failures), but high enough that the HPAs scale.
 
 **E6: ticket-function max instances**, flash-sale shape (1000 seats sell out within seconds, so a burst of tickets):
 
@@ -65,13 +72,13 @@ done
 
 Look at: ticket latency (`e2e_*.csv`, bottom panel of `run.png`), plus `pubsub_backlog`, `pubsub_oldest_age_s` and `ticket_fn_instances` in `monitoring.csv`.
 
-**E2: HPA CPU target** (set `USERS` from E1):
+**E2: HPA CPU target** (`USERS=150`, from E1):
 
 ```bash
 for t in 50 70 90; do
   make experiment-config VARS="-var hpa_cpu_target=$t"
-  make loadtest exp=E2 label=t$t-run1 SHAPE=steady USERS=<0.6C> DURATION=600
-  make loadtest exp=E2 label=t$t-run2 SHAPE=steady USERS=<0.6C> DURATION=600
+  make loadtest exp=E2 label=t$t-run1 SHAPE=steady USERS=150 DURATION=600
+  make loadtest exp=E2 label=t$t-run2 SHAPE=steady USERS=150 DURATION=600
 done
 ```
 
@@ -81,8 +88,8 @@ Look at: p95 vs. pod-count over time. Pod-seconds come from `metrics.csv` (`hpa,
 
 ```bash
 make experiment-config VARS="-var monolith=true"     # deploys overlays/gke-monolith
-make loadtest exp=E7 label=monolith-run1 SHAPE=steady USERS=<0.6C> DURATION=600
-make loadtest exp=E7 label=monolith-run2 SHAPE=steady USERS=<0.6C> DURATION=600
+make loadtest exp=E7 label=monolith-run1 SHAPE=steady USERS=150 DURATION=600
+make loadtest exp=E7 label=monolith-run2 SHAPE=steady USERS=150 DURATION=600
 make experiment-config                                # back to the baseline (microservices, 70 %, max 5)
 ```
 
@@ -110,8 +117,8 @@ Look at: failures and p95 in the first ~2 min after T0, and `cluster,pods,pendin
 
 ```bash
 make experiment-config VARS="-var catalog_cache_enabled=false"
-make loadtest exp=E4 label=nocache-run1 SHAPE=steady USERS=<0.6C> DURATION=600
-make loadtest exp=E4 label=nocache-run2 SHAPE=steady USERS=<0.6C> DURATION=600
+make loadtest exp=E4 label=nocache-run1 SHAPE=steady USERS=150 DURATION=600
+make loadtest exp=E4 label=nocache-run2 SHAPE=steady USERS=150 DURATION=600
 make experiment-config
 ```
 

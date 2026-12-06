@@ -55,10 +55,10 @@ Knobs are Terraform variables. `make experiment-config VARS='...'` applies them 
 |---|---|---|---|
 | E1 | Where is the capacity limit, and which tier is the first bottleneck? | — (baseline) | `SHAPE=ramp STEP=50 STEP_S=60 USERS=800` |
 | E6 | How do Pub/Sub backlog and ticket latency react to the function's max instances? | `-var ticket_fn_max_instances=1` / `5` / `20` | `SHAPE=flash USERS=1000 DURATION=300` |
-| E2 | Latency vs. pod-hours for the HPA CPU target | `-var hpa_cpu_target=50` / `70` / `90` | `SHAPE=steady USERS=400 DURATION=600` |
-| E7 | Monolith vs. microservices under the same load | `-var monolith=true` (deploys `overlays/gke-monolith`) | `SHAPE=steady USERS=400 DURATION=600` |
+| E2 | Latency vs. pod-hours for the HPA CPU target | `-var hpa_cpu_target=50` / `70` / `90` | `SHAPE=steady USERS=150 DURATION=600` |
+| E7 | Monolith vs. microservices under the same load | `-var monolith=true` (deploys `overlays/gke-monolith`) | `SHAPE=steady USERS=150 DURATION=600` |
 | E3 | How long do errors last at the flash-sale moment, cold (1 node) vs. warm (2 nodes)? | `-var gke_min_nodes=2` + resize to 2 | `SHAPE=flash USERS=1000 DURATION=300` |
-| E4 | What does the catalog cache save (DB CPU, p95)? | `-var catalog_cache_enabled=false` | `SHAPE=steady USERS=400 DURATION=600` |
+| E4 | What does the catalog cache save (DB CPU, p95)? | `-var catalog_cache_enabled=false` | `SHAPE=steady USERS=150 DURATION=600` |
 | E8 | How many errors during scale-up without readiness probes? | `-var readiness_probes=false` (API pods lose startup + readiness probes) | `SHAPE=flash USERS=1000 DURATION=300` |
 
 The monolith gets the same total CPU budget as the three services: request 450m = 200m + 100m + 150m, HPA 1–4 at the same target.
