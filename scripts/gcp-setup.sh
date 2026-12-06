@@ -205,7 +205,7 @@ cd "$(dirname "$0")/.."              # run from the repo root wherever it is cal
 ENV_FILE=".env.cloud"                 # gitignored (.env.*); Terraform/Makefile read it later
 REGION="us-central1"
 REPO="koybasimuhittin/flash-tix-cloud"
-NEED_VCPUS=14                         # peak load test: 4 nodes x2 + VM 2 + 2 Locust workers x2 (+ master)
+NEED_VCPUS=8                          # peak load test: 2 GKE nodes x2 + data-vm 2 + 1 Locust VM 2 (Free Trial cap)
 
 # kubectl and gke-gcloud-auth-plugin live in the SDK's own bin dir (Homebrew cask).
 SDK_BIN="/opt/homebrew/share/google-cloud-sdk/bin"
@@ -371,9 +371,8 @@ eff=${QUOTA_CPUS:-0}
 if [[ "${BILLING_ACCOUNT_KIND:-trial}" == trial* ]] && (( eff > 8 )); then eff=8; fi
 if (( eff < NEED_VCPUS )); then
   warn "Usable vCPUs: $eff, but the planned load-test peak needs ~$NEED_VCPUS."
-  note "The Free Trial terms also cap Compute Engine at 8 concurrent cores until the"
-  note "account is upgraded to a full (paid) account. Upgrading keeps the remaining credit."
-  note "Tell Claude these numbers; it decides with you whether to upgrade or shrink the test setup."
+  note "Trial accounts cannot request increases. Lower the node pool max or skip the"
+  note "Locust VM until it fits (see docs/cloud-runbook.md, free-trial limits)."
 else
   note "✓ $eff usable vCPUs ≥ $NEED_VCPUS needed"
 fi
