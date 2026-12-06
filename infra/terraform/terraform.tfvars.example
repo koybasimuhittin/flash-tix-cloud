@@ -3,6 +3,9 @@
 project_id      = "flashtix-cmpe48a"
 billing_account = "XXXXXX-XXXXXX-XXXXXX"
 
-# budget_amount     = 14700        # trial credit in the billing currency (TRY)
+# The budget alert must use the billing account's currency. The defaults fit our
+# account (TRY). On any other account, set all four:
+# budget_currency   = "TRY"        # e.g. "USD"
+# budget_amount     = 14700        # trial credit in that currency (e.g. 300 for USD)
 # budget_start_date = "2026-09-27" # trial start
 # budget_end_date   = "2026-12-31"
