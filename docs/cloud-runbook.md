@@ -2,7 +2,7 @@
 
 How to set up, run and tear down FlashTix on Google Cloud. Sections marked *planned* get filled in as the Terraform and Kubernetes code lands.
 
-**Cost rule:** the stack costs about **$0.21/h** while up (≈ $0.54/h during load tests). Left running 24/7 it would burn the $300 credit in under two months. **Always tear down after a session (§4).**
+**Cost rule:** the stack costs about **$0.21/h** while up (≈ $0.31/h during load tests). Left running 24/7 it would burn the $300 credit in under two months. **Always tear down after a session (§4).**
 
 ## 1. Local tools (once per machine)
 
@@ -50,9 +50,18 @@ gcloud config set project <project-id>
 ```
 
 ### Free-trial limits that shape the design
-- **8 concurrent vCPUs** on Compute Engine while the billing account is a Free Trial (trial terms §3.1). GKE nodes, the data VM and the Locust VMs all count against it. The load-test peak needs about 14.
+- **8 concurrent vCPUs** on Compute Engine while the billing account is a Free Trial (trial terms §3.1). GKE nodes, the data VM and the Locust VM all count against it. Shared-core types (e2-medium, e2-micro) list 2 vCPUs, so count them as 2.
 - **No quota increases** on a trial account.
-- Upgrading to a full account lifts both limits and **keeps the remaining credit** (still expires 90 days after sign-up). After upgrading, usage beyond the credit is billed to the card, so the budget alerts (§3) matter.
+- So the whole stack is sized to fit 8 vCPUs at peak:
+
+  | Machine | Count | vCPUs |
+  |---|---|---|
+  | GKE node e2-standard-2 (autoscaler 1–2) | ≤ 2 | ≤ 4 |
+  | data-vm (e2-medium in dev, e2-standard-2 in tests) | 1 | 2 |
+  | Locust VM e2-standard-2, Spot, only during tests (master + workers on one machine) | 0–1 | 0–2 |
+  | **Peak** | | **8** |
+
+- Upgrading to a full account would lift both limits and keep the remaining credit, but spend beyond the credit then goes to the card. This project stays on the trial.
 
 ## 3. Terraform (*planned*)
 
