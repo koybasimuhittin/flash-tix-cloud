@@ -58,6 +58,10 @@ Each `make loadtest` creates a fresh event and waits until every HPA is back at 
   - booking uses ≈ 2 cores and auth (bcrypt) ≈ 1.5–2.5 cores of the ≈ 3.8 the nodes can give.
   - Almost all failures are `GET /api/booking/events/{id}/availability`. Its answer lists every sold and held seat, so it grows as the 20,000-seat event sells.
 - **Not the bottleneck:** data-vm CPU ≤ 19 % (Postgres + Redis), the Locust VM ≤ 11 %, and Pub/Sub (backlog ≤ 7 messages).
+- **Found afterwards: part of what these runs show above the knee is self-inflicted.**
+  - The kubelet restarted booking containers for failed liveness probes: 22 times in run 1, 20 in run 2 (Cloud Logging, Kubernetes events). Readiness and liveness failures start at ≈ 200 users (3–4 min into each run), the restarts at 350–400 users.
+  - booking also answered 500 (817 in run 1, 1,173 in run 2, `locust_failures.csv`): mostly the Redis client pool refusing a connection at once when 100 were in use (booking logs, run 2).
+  - Both are fixed after these runs (#35: longer liveness timeout, a waiting Redis pool). **Rerun E1 before the report quotes the knee**; it may move.
 - **So E2, E4 and E7 use `USERS=150`:** below the knee (p95 ≈ 0.2 s, no failures), but high enough that the HPAs scale.
 
 **E6: ticket-function max instances**, flash-sale shape (1000 seats sell out within seconds, so a burst of tickets):
