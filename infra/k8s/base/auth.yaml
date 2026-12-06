@@ -29,7 +29,9 @@ spec:
             requests: {cpu: 200m, memory: 192Mi}
             limits: {cpu: 1000m, memory: 512Mi}
           # Startup: up to 2 min for the first DB connection / schema; readiness keeps a pod out
-          # of the Service until it can serve; liveness only restarts a hung process.
+          # of the Service until it can serve; liveness only restarts a hung process. A busy
+          # process answers late, not never: with the default 1 s timeout the kubelet restarted
+          # overloaded pods mid-test, so liveness waits 5 s and needs 60 s of failures.
           startupProbe:
             httpGet: {path: /readyz, port: 8000}
             periodSeconds: 2
@@ -37,11 +39,13 @@ spec:
           readinessProbe:
             httpGet: {path: /readyz, port: 8000}
             periodSeconds: 5
-            failureThreshold: 2
+            timeoutSeconds: 3
+            failureThreshold: 3
           livenessProbe:
             httpGet: {path: /healthz, port: 8000}
             periodSeconds: 10
-            failureThreshold: 3
+            timeoutSeconds: 5
+            failureThreshold: 6
           lifecycle:
             preStop:
               # Let endpoint removal reach the gateway before the process gets SIGTERM.
