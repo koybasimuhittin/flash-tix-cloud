@@ -28,6 +28,17 @@ OUT="loadtest/results/$EXP/$(date +%Y%m%d-%H%M%S)-$LABEL"
 mkdir -p "$OUT"
 echo "── $EXP/$LABEL → $OUT"
 
+# 0. Same starting point for every run: each HPA back at its minimum (scale-down waits 300 s
+#    after load stops). Nodes may still be 2; the start count is in metrics.csv and config.json.
+for _ in $(seq 1 90); do
+  extra=$(kubectl -n flashtix get hpa -o jsonpath='{range .items[*]}{.status.currentReplicas}{" "}{.spec.minReplicas}{"\n"}{end}' |
+    awk '{s += $1 - $2} END {print s + 0}')
+  [ "$extra" -le 0 ] && break
+  [ "${announced:-}" ] || { echo "waiting for HPAs to scale back to their minimum..."; announced=1; }
+  sleep 10
+done
+START_NODES=$(kubectl get nodes --no-headers | wc -l | tr -d ' ')
+
 # 1. Target event. The flash sale opens at an absolute moment both sides agree on.
 T0_EPOCH=0
 OPENS_IN=0
@@ -79,6 +90,7 @@ config = {
     "git_sha": sh("git", "rev-parse", "HEAD").strip(),
     "knobs": dict(kv.split("=", 1) for kv in "$KNOBS".split()),
     "seats": $SECTIONS * 1000,
+    "start_nodes": $START_NODES,
     # What the cluster actually runs (the gateway's ConfigMap), not the local rendered file.
     "app_config": k("get", "cm", k("get", "deploy", "gateway")["spec"]["template"]["spec"]
                     ["containers"][0]["envFrom"][0]["configMapRef"]["name"]).get("data"),
