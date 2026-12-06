@@ -78,9 +78,53 @@ CI (GitHub Actions) runs lint and tests, the database and gateway checks, the fr
 ```
 services/   common (flashtix_common), auth, catalog, booking, worker, monolith   (FastAPI, Python 3.12)
 gateway/    nginx template          frontend/   React app
-infra/      postgres init script    scripts/    seed, smoke, oversell, checks
+infra/      postgres init script, terraform/ (all of Google Cloud), k8s/ (kustomize base + gke overlay)
+functions/  ticket_pdf, daily_report (Cloud Functions gen2)
+loadtest/   Locust users, shapes, experiment runner, charts, results/
+scripts/    seed, smoke, oversell, checks, gcp-setup.sh (one-time cloud wizard)
 ```
 
+
+## Run it on Google Cloud
+
+The same images and code, configured through environment variables only (`EVENT_BACKEND=pubsub`, `STORAGE_BACKEND=gcs`, URLs, credentials). Everything is Terraform (`infra/terraform/`) plus one kustomize overlay (`infra/k8s/overlays/gke/`). Region `us-central1`, sized to the Free Trial's 8-vCPU cap.
+
+```
+Locust VM (Spot) ─┐
+browser ──────────┴► L4 load balancer ─► GKE Standard, zonal, 1–2 × e2-standard-2 (Cluster Autoscaler)
+                                          gateway ─► auth · catalog · booking · frontend   (Deployments + HPA)
+                                                          │ private IP              │ Pub/Sub publish
+                                                          ▼                         ▼
+                              data-vm (e2-medium, no public IP)        topic booking-confirmed
+                              PostgreSQL 16 + Redis 7                    │ push (OIDC), retry, DLQ
+                                    ▲                                    ▼
+                                    │ Direct VPC egress        Cloud Function ticket-pdf ─► GCS tickets/
+            Cloud Scheduler ─► Cloud Function daily-report ─────────────────────────────► GCS reports/
+```
+
+### From zero to a running stack
+
+Prerequisites: `gcloud`, `terraform`, `kubectl` + `gke-gcloud-auth-plugin`, Docker with buildx, Python 3.12+. Details and the cost rules: [`docs/cloud-runbook.md`](docs/cloud-runbook.md).
+
+```bash
+scripts/gcp-setup.sh            # once: login, project, billing, state bucket, quota check (browser steps)
+printf 'project_id      = "<project>"\nbilling_account = "<billing-account-id>"\n' > infra/terraform/terraform.tfvars
+make tf-init && make tf-apply   # ~15 min the first time: network, data-vm, GKE, registry, bucket, Pub/Sub, functions
+make kube-credentials
+make registry-login && make images     # amd64 images tagged with the git short SHA
+make deploy                     # the GKE overlay; Terraform rendered its config and secrets
+make cloud-url                  # http://<load-balancer-ip>
+make cloud-seed && make cloud-smoke    # demo events; end-to-end check incl. the PDF via Pub/Sub
+```
+
+### Every session after that
+
+```bash
+make cloud-up      # ~4 min: data-vm, 1 node, load balancer; prints the new URL
+make cloud-down    # ~3 min: everything billable stopped; ends with cloud-status
+```
+
+Load tests: [`loadtest/README.md`](loadtest/README.md). Tear it all down for good with `terraform -chdir=infra/terraform destroy`.
 
 ## Frontend
 
