@@ -73,7 +73,8 @@ def sample(ts: float) -> list[tuple]:
     for line in kubectl("top", "nodes", "--no-headers").splitlines():
         node, cpu, cpu_pct, mem = line.split()[:4]
         rows.append((ts, "node", node, "cpu_millicores", quantity(cpu)))
-        rows.append((ts, "node", node, "cpu_pct", cpu_pct.rstrip("%")))
+        pct = cpu_pct.rstrip("%")
+        rows.append((ts, "node", node, "cpu_pct", pct if pct.isdigit() else "nan"))
     nodes = [n for n in kubectl("get", "nodes", "--no-headers").splitlines() if n.strip()]
     rows.append((ts, "cluster", "nodes", "count", len(nodes)))
     pending = kubectl(

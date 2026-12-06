@@ -20,8 +20,8 @@ Each run writes `loadtest/results/<exp>/<timestamp>-<label>/`:
 | `e2e_<pid>.csv` | one line per purchase: `epoch,ms,ok`, purchase response → ticket PDF downloadable (Pub/Sub → push → `ticket-pdf` → GCS → booking); kept out of Locust's stats so it doesn't skew the HTTP percentiles |
 | `run.png` | `python3 loadtest/plot.py run <dir>`: users, throughput, p50/p95/p99, replicas + nodes, CPU per Deployment, ticket latency |
 | `metrics.csv` | polled every 5 s from kubectl: HPA current/desired replicas and CPU %, CPU/memory per Deployment, node CPU, node count, pending pods |
-| `monitoring.csv` | Cloud Monitoring for the run window: data-vm and Locust VM CPU, Pub/Sub backlog and oldest message age, DLQ sends, ticket-function instances |
-| `config.json` | everything needed to reproduce: git sha, knobs, app config (no secrets), HPA specs, resources, node pool, data-vm machine type |
+| `monitoring.csv` | Cloud Monitoring for the run window: data-vm and Locust VM CPU, Pub/Sub backlog and oldest message age, DLQ sends, ticket-function instances. Fetched ~4.5 min after Locust stops, because Cloud Monitoring publishes VM CPU that late |
+| `config.json` | everything needed to reproduce: git sha, knobs, app config (no secrets), HPA specs, resources and probes per Deployment, the ticket function's max instances, node pool, data-vm machine type |
 | `oversell.txt` | `check_oversell --strict` after the run (must be clean) |
 
 ## What the users do

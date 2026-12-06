@@ -31,6 +31,8 @@ loadtest/results/raw/
 *.tfvars
 !*.tfvars.example
 crash.log
+# The knobs of the last `make experiment-config` on this laptop
+infra/terraform/.experiment-vars
 
 # Rendered by Terraform (k8s.tf): config, secrets, JWT keys, cloud client creds
 infra/k8s/overlays/*/generated/
