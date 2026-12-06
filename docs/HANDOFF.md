@@ -1,0 +1,103 @@
+# Handoff: continuing FlashTix on Google Cloud
+
+Last updated **2026-12-06**. Read this file first when you continue the work on another machine, whether you are a person or an AI agent. The detailed step plan and the course notes live in the private repo **`koybasimuhittin/flash-tix-course`** (`PROJECT-STATUS.md`, `project-docs/`).
+
+## 1. Where everything is
+
+| What | Where |
+|---|---|
+| This repo (submission repo: app + Terraform + manifests + Locust + report material) | `github.com/koybasimuhittin/flash-tix-cloud` (public) |
+| Platform-neutral base app | `github.com/koybasimuhittin/flash-tix` (public). It is the `upstream` remote here, push disabled. **It must never get cloud code.** |
+| Course docs, plan, status, design rationale, agent memory | `github.com/koybasimuhittin/flash-tix-course` (private) |
+| GCP project | `flashtix-cmpe48a` (number 776465575685), region `us-central1`, zone `us-central1-a` |
+| Billing | account `0155A0-4B3348-B7D707`, billed in **TRY**; Free Trial (8 concurrent vCPUs, no quota increases) |
+| Terraform state | `gs://flashtix-cmpe48a-tfstate` (versioned), shared |
+| Budget alert | `flashtix-trial-credit`: ₺14,700 ≈ $300, at 25 / 40 / 50 / 75 / 90 % of usage before credits |
+| Trial credit expiry | **≈ 2026-12-26** (the trial started ≈ 2026-09-27). Finish all cloud work, screenshots and the demo video before Dec 25. |
+| Deadline | final report, presentation and video ≈ late December 2026 (exact dates not announced) |
+
+## 2. Progress (steps from the plan)
+
+| Step | State |
+|---|---|
+| 0: decisions (repo, trial, deadlines) | done |
+| 1: tools, setup wizard, quotas, budget alerts | done (PRs #2, #3, #5) |
+| 2: Pub/Sub publisher, GCS storage, `ticket_pdf` + `daily_report` functions | done (PR #7) |
+| 3: network, Cloud NAT, data-vm (Postgres 16 + Redis 7) | done, applied and verified (PR #9) |
+| 3: GKE cluster, Artifact Registry, files bucket, manifests | **in progress** (branch `feat/gke-k8s`). Terraform applied; images being pushed; first deploy (`EVENT_BACKEND=log`) not yet verified. |
+| 4: deploy and smoke against the LB | next |
+| 5: Pub/Sub topic + push subscription + DLQ + `ticket-pdf` function | todo |
+| 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | todo |
+| 7: `make cloud-up` / `cloud-down` | todo. **Until it exists, tear down by hand (§4).** |
+| 8: README cloud section + runbook | partly (`docs/cloud-runbook.md`) |
+| 9: Locust code (`loadtest/`) | todo |
+| 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | todo |
+| 11: report, ≤2-min video, presentation | todo (the user writes the text; the agent makes charts/diagrams and checks numbers) |
+
+## 3. Continue on a new laptop
+
+```bash
+brew install --cask gcloud-cli
+brew install hashicorp/tap/terraform docker-buildx colima docker
+gcloud components install kubectl gke-gcloud-auth-plugin
+echo 'export PATH="/opt/homebrew/share/google-cloud-sdk/bin:$PATH"' >> ~/.zshrc
+gcloud auth login
+gcloud config set project flashtix-cmpe48a
+git clone https://github.com/koybasimuhittin/flash-tix-cloud.git && cd flash-tix-cloud
+git remote add upstream https://github.com/koybasimuhittin/flash-tix.git && git remote set-url --push upstream DISABLE
+printf 'project_id      = "flashtix-cmpe48a"\nbilling_account = "0155A0-4B3348-B7D707"\n' > infra/terraform/terraform.tfvars
+make tf-init
+make tf-apply          # also re-renders infra/k8s/overlays/gke/generated/ and .env.cloud-client from state
+make kube-credentials
+colima start && make registry-login
+```
+
+Everything secret is reproducible from Terraform state. Nothing secret is in git:
+- DB/Redis passwords (also in Secret Manager `data-vm-env`)
+- JWT keys
+- the organizer password (in `.env.cloud-client` after `tf-apply`)
+
+## 4. Cost rules and teardown
+
+- Rates: dev ≈ **$0.21/h** (2 nodes + e2-medium VM + LB + NAT), load test ≈ **$0.31/h** (adds the Locust VM). Total plan ≈ $51–56, ceiling $120.
+- **Never leave it running.** Until `make cloud-down` exists, after each session run:
+
+  ```bash
+  kubectl -n flashtix delete svc gateway   # removes the LB forwarding rule
+  gcloud container clusters resize flashtix --node-pool main --num-nodes 0 --zone us-central1-a --quiet
+  gcloud compute instances stop data-vm --zone us-central1-a
+  gcloud compute instances list            # expect nothing RUNNING
+  gcloud compute forwarding-rules list     # expect nothing
+  ```
+
+  Bring it back with `gcloud compute instances start data-vm …`, resize to 1, then `make deploy`.
+- The **8-vCPU** trial cap means: GKE max 2 × e2-standard-2 + data-vm 2 + one Locust VM 2. Don't raise `gke_max_nodes` or add VMs.
+
+## 5. Working rules (agreed with the user)
+
+1. **Agent writes all code** and explains it. Every PR body has a **"How it works"** section (the user presents and defends it) and an "Alternatives considered" section with costs.
+2. **Git:** one issue → one branch → atomic Conventional Commits → a PR with `Closes #N`. Stage files by explicit path.
+   - **No review or approval step:** when CI is green, merge it yourself (`gh pr merge N --merge --delete-branch --match-head-commit <sha>`). Never merge red CI, and never push to `main` directly.
+3. **Tests stay minimal:** a few main-path tests for new code. The existing CI jobs (`python`, `data`, `frontend`, `e2e` ×2, `terraform`) must stay green.
+4. **Standing approvals from the user:**
+   - create, apply and destroy any GCP resource **within the plan** without asking, and report the spend
+   - stop only for anything above the $120 ceiling, a billing-account upgrade, or new paid services
+   - resizing Colima (`--cpu 4 --memory 6`) is allowed if builds run out of memory
+   - teammate access is not wanted for now
+5. **Don't stop between steps, and don't ask questions.** Decide from the docs and give short progress notes. The user only does browser-only actions (sign-ins).
+6. **Never mention** last year's reference project from the course anywhere, or any earlier repo of this app or a "migration". Explain choices on their own merits.
+7. **Never commit secrets:** `.env*`, `secrets/`, `*.tfvars`, Terraform state, `infra/k8s/overlays/gke/generated/`, service-account keys.
+8. **Same code locally and in the cloud:** differences only via env (`EVENT_BACKEND`, `STORAGE_BACKEND`, URLs, credentials). `make up && make seed && make smoke` must keep working locally.
+9. **Measurements must be clean:** probes on every Deployment, no manual changes during runs, each experiment at least twice, the config snapshot saved with the results, and `make oversell strict=1` after each run.
+10. Reply to the user in their language (mostly Turkish). Code, docs and commits are in English.
+
+## 6. Gotchas learned
+
+- **nginx in GKE** ignores DNS search domains, so the gateway uses FQDN upstreams and `GATEWAY_RESOLVER` = the kube-dns ClusterIP. The default is `10.30.0.10`; check it with `kubectl get svc kube-dns -n kube-system`.
+- **Redis config** allows comments only on their own lines. A trailing `# …` gives "wrong number of arguments", and the service won't start.
+- The **data-vm startup script runs on every boot** and is idempotent. Rerun it with `sudo google_metadata_script_runner startup`. SSH: `gcloud compute ssh data-vm --zone us-central1-a --tunnel-through-iap`.
+- **Budgets:** a custom-period budget rejects `FORECASTED_SPEND` thresholds. Budgets must use the billing currency (TRY).
+- **`PREEMPTIBLE_CPUS` quota is 0**, so Spot VMs count against the normal CPU quota.
+- **Apple Silicon:** images are built with `docker buildx build --platform linux/amd64` (`make images`). A dangling `~/.docker/cli-plugins/docker-buildx` link left by an uninstalled Docker Desktop breaks buildx; Homebrew's `docker-buildx` works.
+- **zsh:** quote globs (`--include='*.py'`). `timeout` and `tac` don't exist on macOS.
+- **Terraform auth:** the `make tf-*` targets use `gcloud auth print-access-token`, so application-default credentials aren't needed.
