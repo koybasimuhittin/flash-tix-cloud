@@ -51,3 +51,43 @@ variable "budget_thresholds" {
   type        = list(number)
   default     = [0.25, 0.4, 0.5, 0.75, 0.9]
 }
+
+# ── Network ───────────────────────────────────────────────────────────────
+
+variable "subnet_cidr" {
+  description = "Primary subnet: nodes, VMs and the report function's Direct VPC egress."
+  type        = string
+  default     = "10.10.0.0/24"
+}
+
+variable "pods_cidr" {
+  description = "GKE pod range (secondary)."
+  type        = string
+  default     = "10.20.0.0/16"
+}
+
+variable "services_cidr" {
+  description = "GKE service range (secondary). kube-dns gets an IP from here."
+  type        = string
+  default     = "10.30.0.0/20"
+}
+
+# ── Data VM ───────────────────────────────────────────────────────────────
+
+variable "data_vm_machine_type" {
+  description = "e2-medium for development, e2-standard-2 for load tests (both count 2 vCPUs)."
+  type        = string
+  default     = "e2-medium"
+}
+
+variable "data_vm_disk_gb" {
+  description = "Boot disk (also holds the Postgres and Redis data)."
+  type        = number
+  default     = 20
+}
+
+variable "redis_maxmemory" {
+  description = "Redis maxmemory; with noeviction a full Redis rejects writes instead of dropping holds."
+  type        = string
+  default     = "256mb"
+}
