@@ -164,8 +164,22 @@ variable "ticket_fn_max_instances" {
   default     = 5
 }
 
-variable "report_schedule_paused" {
-  description = "Pause the daily report job (while data-vm is stopped)."
+variable "stack_up" {
+  description = "false = make cloud-down: data-vm stopped, node autoscaling off, report schedule paused."
+  type        = bool
+  default     = true
+}
+
+# ── Load testing ──────────────────────────────────────────────────────────
+
+variable "locust_vm" {
+  description = "Create the Spot Locust VM (only for test runs; cloud-down removes it)."
   type        = bool
   default     = false
+}
+
+variable "locust_version" {
+  description = "Locust version installed on the load-generator VM."
+  type        = string
+  default     = "2.48.0"
 }

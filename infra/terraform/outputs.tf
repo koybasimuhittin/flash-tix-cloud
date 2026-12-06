@@ -22,3 +22,7 @@ output "gke_credentials" {
 output "image_registry" {
   value = "${var.region}-docker.pkg.dev/${var.project_id}/${google_artifact_registry_repository.images.repository_id}"
 }
+
+output "locust_ssh" {
+  value = var.locust_vm && var.stack_up ? "gcloud compute ssh locust --zone ${var.zone} --tunnel-through-iap" : null
+}

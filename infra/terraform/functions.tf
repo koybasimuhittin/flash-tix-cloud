@@ -228,7 +228,7 @@ resource "google_cloud_scheduler_job" "daily_report" {
   region    = var.region
   schedule  = "0 3 * * *"
   time_zone = "Europe/Istanbul"
-  paused    = var.report_schedule_paused # cloud-down pauses it while data-vm is stopped
+  paused    = !var.stack_up # no report runs while data-vm is stopped
 
   http_target {
     http_method = "POST"

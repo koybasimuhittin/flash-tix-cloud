@@ -140,3 +140,44 @@ cloud-smoke: ## make smoke against the cloud load balancer
 
 cloud-oversell: ## make oversell against the cloud (psql on data-vm over IAP); strict=1 after load tests
 	@$(CLOUD_CLIENT) python3 scripts/check_oversell.py $(if $(strict),--strict)
+
+# ── Start / stop the cloud stack between sessions ───────────────────────────
+# Down leaves only cents per day: the data-vm disk, the stored images and files,
+# and the GKE control plane (its zonal fee is covered by the GKE free tier).
+GCP_ZONE  ?= $(GCP_REGION)-a
+GKE_NODES ?= 1
+RESIZE = gcloud container clusters resize flashtix --node-pool main --zone $(GCP_ZONE) --quiet --num-nodes
+
+.PHONY: cloud-up cloud-down cloud-status
+cloud-down: ## Stop everything billable: load balancer, GKE nodes, data-vm, report schedule
+	-kubectl -n flashtix patch svc gateway -p '{"spec":{"type":"ClusterIP"}}'
+	$(TF) apply -auto-approve -var stack_up=false
+	$(RESIZE) 0
+	@$(MAKE) --no-print-directory cloud-status
+
+cloud-up: ## Start the stack again (after cloud-down) and print the new URL
+	$(TF) apply -auto-approve -var stack_up=true
+	$(RESIZE) $(GKE_NODES)
+	kubectl -n flashtix patch svc gateway -p '{"spec":{"type":"LoadBalancer"}}'
+	kubectl -n flashtix rollout status deploy --timeout=600s
+	@until [ -n "$(LB_IP)" ]; do sleep 5; done
+	@# A new load balancer answers only once its health checks pass (~1-2 min after the IP).
+	@until curl -sf -o /dev/null -m 5 http://$(LB_IP)/gateway/healthz; do sleep 5; done
+	@echo "up: http://$(LB_IP)"
+
+cloud-status: ## What is billable right now (VMs, load balancer rules, GKE nodes)
+	@echo "── VM instances (incl. GKE nodes)"; gcloud compute instances list --format='table(name,zone.basename(),status)'
+	@echo "── forwarding rules (load balancers)"; gcloud compute forwarding-rules list --format='table(name,IPAddress)'
+
+# ── Load testing (loadtest/README.md) ───────────────────────────────────────
+.PHONY: loadtest-vm loadtest-vm-down loadtest
+loadtest-vm: ## Create the Spot Locust VM (~$0.02/h); cloud-down removes it too
+	$(TF) apply -auto-approve -var locust_vm=true
+	@until gcloud compute ssh locust --zone $(GCP_ZONE) --tunnel-through-iap --quiet \
+	  --command 'test -x /opt/locust/bin/locust' 2>/dev/null; do sleep 10; done; echo "locust VM ready"
+
+loadtest-vm-down: ## Delete the Locust VM, keep the rest of the stack up
+	$(TF) apply -auto-approve -var locust_vm=false
+
+loadtest: ## One experiment run: make loadtest exp=E1 label=run1 SHAPE=ramp USERS=600
+	loadtest/run_experiment.sh $(exp) $(label)
