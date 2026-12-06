@@ -1,0 +1,5 @@
+functions-framework==3.10.3
+google-cloud-storage==3.17.3
+pydantic==2.14.3
+reportlab==5.1.0
+tzdata==2026.6

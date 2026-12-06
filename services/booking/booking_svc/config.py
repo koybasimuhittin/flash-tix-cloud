@@ -23,8 +23,11 @@ class BookingSettings(BaseServiceSettings):
     purchase_grace_seconds: int = 30  # holds can't lapse between verify and commit
     mock_payment_latency_ms: int = 0  # simulates an external payment provider
 
-    # `http` sends booking.confirmed to the worker service, which renders the ticket.
-    event_backend: Literal["http", "log"] = "log"
+    # `http` sends booking.confirmed to the worker service, which renders the ticket;
+    # `pubsub` publishes it to a topic whose push subscription calls the ticket function.
+    event_backend: Literal["http", "log", "pubsub"] = "log"
     worker_url: str = "http://worker:8000"  # EVENT_BACKEND=http only
-    storage_backend: Literal["local"] = "local"
-    local_storage_dir: str = "/data/storage"
+    pubsub_topic: str = ""  # EVENT_BACKEND=pubsub only: projects/<project>/topics/<topic>
+    storage_backend: Literal["local", "gcs"] = "local"
+    local_storage_dir: str = "/data/storage"  # STORAGE_BACKEND=local only
+    gcs_bucket: str = ""  # STORAGE_BACKEND=gcs only
