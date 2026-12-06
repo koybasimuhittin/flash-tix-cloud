@@ -169,3 +169,15 @@ cloud-status: ## What is billable right now (VMs, load balancer rules, GKE nodes
 	@echo "── VM instances (incl. GKE nodes)"; gcloud compute instances list --format='table(name,zone.basename(),status)'
 	@echo "── forwarding rules (load balancers)"; gcloud compute forwarding-rules list --format='table(name,IPAddress)'
 
+# ── Load testing (loadtest/README.md) ───────────────────────────────────────
+.PHONY: loadtest-vm loadtest-vm-down loadtest
+loadtest-vm: ## Create the Spot Locust VM (~$0.02/h); cloud-down removes it too
+	$(TF) apply -auto-approve -var locust_vm=true
+	@until gcloud compute ssh locust --zone $(GCP_ZONE) --tunnel-through-iap --quiet \
+	  --command 'test -x /opt/locust/bin/locust' 2>/dev/null; do sleep 10; done; echo "locust VM ready"
+
+loadtest-vm-down: ## Delete the Locust VM, keep the rest of the stack up
+	$(TF) apply -auto-approve -var locust_vm=false
+
+loadtest: ## One experiment run: make loadtest exp=E1 label=run1 SHAPE=ramp USERS=600
+	loadtest/run_experiment.sh $(exp) $(label)

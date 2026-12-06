@@ -27,10 +27,10 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | 3: GKE cluster, Artifact Registry, files bucket, manifests | done (images `:da969f4` in Artifact Registry) |
 | 4: first deploy with `EVENT_BACKEND=log` | done 2026-12-06. All pods Ready on 1 node; `make cloud-seed` OK; `make cloud-smoke` passes up to the ticket step, as expected without Pub/Sub. |
 | 5: Pub/Sub topic + push subscription + DLQ + `ticket-pdf` function | done 2026-12-06. `make cloud-smoke` passes in full: the PDF arrives through Pub/Sub → function → GCS, and the 20-buyer race leaves exactly 1 winner. `make cloud-oversell` is clean. |
-| 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | deployed (job `daily-report`, 03:00 Europe/Istanbul); a manual run is not yet verified |
-| 7: `make cloud-up` / `cloud-down` | todo. **Until it exists, tear down by hand (§4).** |
+| 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | done 2026-12-06 (PR #13). A manual Scheduler run wrote `reports/2026-12-05.csv`. |
+| 7: `make cloud-up` / `cloud-down` / `cloud-status` | done 2026-12-06; the full down → up → smoke → down cycle was tested |
 | 8: README cloud section + runbook | partly (`docs/cloud-runbook.md`) |
-| 9: Locust code (`loadtest/`) | todo |
+| 9: Locust code (`loadtest/`), Spot Locust VM, `make loadtest` | done 2026-12-06. A 60-user trial run worked end to end (0 failures, ticket PDF ≈ 1.1 s after purchase). See `loadtest/README.md`. |
 | 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | todo |
 | 11: report, ≤2-min video, presentation | todo (the user writes the text; the agent makes charts/diagrams and checks numbers) |
 
@@ -60,17 +60,8 @@ Everything secret is reproducible from Terraform state. Nothing secret is in git
 ## 4. Cost rules and teardown
 
 - Rates: dev ≈ **$0.21/h** (2 nodes + e2-medium VM + LB + NAT), load test ≈ **$0.31/h** (adds the Locust VM). Total plan ≈ $51–56, ceiling $120.
-- **Never leave it running.** Until `make cloud-down` exists, after each session run:
-
-  ```bash
-  kubectl -n flashtix delete svc gateway   # removes the LB forwarding rule
-  gcloud container clusters resize flashtix --node-pool main --num-nodes 0 --zone us-central1-a --quiet
-  gcloud compute instances stop data-vm --zone us-central1-a
-  gcloud compute instances list            # expect nothing RUNNING
-  gcloud compute forwarding-rules list     # expect nothing
-  ```
-
-  Bring it back with `gcloud compute instances start data-vm …`, resize to 1, then `make deploy`.
+- **Never leave it running.** Start a session with `make cloud-up` (prints the new URL) and end it with `make cloud-down`. That command ends with `make cloud-status`; expect `data-vm TERMINATED` and no forwarding rules. Details: `docs/cloud-runbook.md` §4.
+- **The stack is DOWN between sessions.** A plain `make tf-apply` brings it up (`stack_up` defaults to true), so run `make cloud-down` afterwards.
 - The **8-vCPU** trial cap means: GKE max 2 × e2-standard-2 + data-vm 2 + one Locust VM 2. Don't raise `gke_max_nodes` or add VMs.
 
 ## 5. Working rules (agreed with the user)
@@ -100,4 +91,7 @@ Everything secret is reproducible from Terraform state. Nothing secret is in git
 - **`PREEMPTIBLE_CPUS` quota is 0**, so Spot VMs count against the normal CPU quota.
 - **Apple Silicon:** images are built with `docker buildx build --platform linux/amd64` (`make images`). A dangling `~/.docker/cli-plugins/docker-buildx` link left by an uninstalled Docker Desktop breaks buildx; Homebrew's `docker-buildx` works.
 - **zsh:** quote globs (`--include='*.py'`). `timeout` and `tac` don't exist on macOS.
+- **New load balancer warm-up:** the IP appears 1–2 min before the LB forwards traffic. `make cloud-up` waits for `/gateway/healthz`, so run seed and smoke only after it prints `up:`.
+- **First requests after cloud-up can be slow** (cold pods, bcrypt on a 200m auth pod). One `make cloud-seed` timed out right after cloud-up; rerunning it works.
+- **Locust VM:** `make loadtest-vm` installs Locust on first boot (~2 min). `cloud-down`/`cloud-up` delete it (`locust_vm` defaults to false).
 - **Terraform auth:** the `make tf-*` targets use `gcloud auth print-access-token`, so application-default credentials aren't needed.

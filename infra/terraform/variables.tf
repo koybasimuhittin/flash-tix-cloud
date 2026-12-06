@@ -170,3 +170,16 @@ variable "stack_up" {
   default     = true
 }
 
+# ── Load testing ──────────────────────────────────────────────────────────
+
+variable "locust_vm" {
+  description = "Create the Spot Locust VM (only for test runs; cloud-down removes it)."
+  type        = bool
+  default     = false
+}
+
+variable "locust_version" {
+  description = "Locust version installed on the load-generator VM."
+  type        = string
+  default     = "2.48.0"
+}
