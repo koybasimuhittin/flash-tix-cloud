@@ -130,7 +130,19 @@ Look at: failures/s while the HPAs add pods (`run.png`, `locust_failures.csv`: 5
 
 **Always end with `make experiment-config` (no VARS)**, so the next session starts from the baseline. Then run `make cloud-down`.
 
-Session plan, if everything goes well: E6 ≈ 50 min, E2 ≈ 75 min, E7 ≈ 30 min (the must-haves, ≈ 3 h ≈ $1), then E3 ≈ 45 min, E4 ≈ 25 min and E8 ≈ 20 min (≈ 1.5 h ≈ $0.5). Two or three shorter sessions are fine too. Do the must-haves first.
+**How long it takes.** One run = its shape + ~2 min of setup and copying + ~5–6 min waiting for the HPAs to scale back down (scale-down waits 300 s after the load stops):
+
+| Shape | One run, including the wait |
+|---|---|
+| ramp (E1) | ~24 min |
+| flash (E6, E3, E8) | ~15 min |
+| steady (E2, E4, E7) | ~18 min |
+
+Each `make experiment-config` adds ~3 min, and each session ~10 min to start and stop.
+- **Must-haves:** E6 ≈ 1 h 40 min, E2 ≈ 2 h, E7 ≈ 45 min, so **≈ 4.5 h** in total.
+- **Optional:** E3 ≈ 1.5 h, E4 ≈ 45 min, E8 ≈ 35 min, so **≈ 3 h** in total.
+- **Together:** ≈ 7.5 h of cloud time ≈ $2.3. Split it into 2–3 sessions and do the must-haves first. The runs need no attention while they go.
+- **Tip:** make E3's cold runs the **first run of a session**. Right after `cloud-up` the cluster has exactly 1 node, so there is no ~10 min wait for the second node to go away.
 
 ## 5. Charts and results
 
