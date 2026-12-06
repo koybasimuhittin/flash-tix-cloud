@@ -85,7 +85,10 @@ def cluster_metrics(run: Path, t0: float) -> dict[tuple[str, str, str], tuple[li
     for r in csv.DictReader(open(path)):
         t, v = series[(r["kind"], r["name"], r["metric"])]
         t.append(float(r["ts"]) - t0)
-        v.append(float(r["value"]))
+        try:
+            v.append(float(r["value"]))
+        except ValueError:  # "<unknown>" from kubectl top for a node that has just joined
+            v.append(float("nan"))
     return series
 
 
@@ -93,15 +96,16 @@ def run_start(run: Path) -> float:
     return float(json.load(open(run / "config.json"))["start_epoch"])
 
 
-def e2e(run: Path) -> tuple[list[float], list[float]]:
-    """Ticket latency samples (s since start, seconds) from every worker's e2e_<pid>.csv."""
-    t0, points = run_start(run), []
+def e2e(run: Path) -> tuple[list[tuple[float, float]], list[tuple[float, float]]]:
+    """Ticket latency samples from every worker's e2e_<pid>.csv, as (s since start, seconds):
+    the delivered tickets, and the purchases whose ticket never came. Those carry the time
+    Locust waited before it gave up (TICKET_TIMEOUT_S), so they sit on the timeout line."""
+    t0, delivered, timed_out = run_start(run), [], []
     for path in run.glob("e2e_*.csv"):
         for line in path.read_text().splitlines():
             ts, ms, ok = line.split(",")
-            points.append((float(ts) - t0, float(ms) / 1000 if ok == "1" else float("nan")))
-    points.sort()
-    return [p[0] for p in points], [p[1] for p in points]
+            (delivered if ok == "1" else timed_out).append((float(ts) - t0, float(ms) / 1000))
+    return sorted(delivered), sorted(timed_out)
 
 
 def plot_run(run: Path) -> Path:
@@ -138,8 +142,19 @@ def plot_run(run: Path) -> Path:
         axes[4].plot(mt, mv, color=SERIES[i], label=name)
     axes[4].set_title("CPU per Deployment, all pods (millicores)")
     legend(axes[4], loc="upper left", ncol=3)
-    et, ev = e2e(run)
-    axes[5].scatter(et, ev, s=8, color=SERIES[0], linewidths=0)
+    delivered, timed_out = e2e(run)
+    if delivered:
+        axes[5].scatter(*zip(*delivered, strict=True), s=8, color=SERIES[0], linewidths=0)
+    if timed_out:  # never drop them: a run where most tickets time out must not look fast
+        axes[5].scatter(
+            *zip(*timed_out, strict=True),
+            s=14,
+            marker="x",
+            color=SERIES[7],
+            label=f"no ticket within the timeout ({len(timed_out)} of "
+            f"{len(delivered) + len(timed_out)} purchases)",
+        )
+        legend(axes[5], loc="upper left")
     axes[5].set_title("Purchase → ticket PDF ready (s), one dot per purchase")
     axes[5].set_xlabel("seconds since start")
 
