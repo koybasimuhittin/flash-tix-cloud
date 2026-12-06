@@ -1,0 +1,22 @@
+# APIs Terraform itself needs now. Later files (GKE, Pub/Sub, Functions, ...)
+# add their own APIs here as they land.
+locals {
+  apis = [
+    "billingbudgets.googleapis.com",
+    "cloudbilling.googleapis.com",
+    "cloudresourcemanager.googleapis.com",
+    "compute.googleapis.com",
+    "iam.googleapis.com",
+    "serviceusage.googleapis.com",
+    "storage.googleapis.com",
+  ]
+}
+
+resource "google_project_service" "apis" {
+  for_each = toset(local.apis)
+
+  service = each.value
+  # Keep APIs on when this resource is destroyed: turning an API off can
+  # break resources outside Terraform and takes minutes to undo.
+  disable_on_destroy = false
+}

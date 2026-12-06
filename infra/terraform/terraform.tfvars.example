@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (gitignored) and fill in. scripts/gcp-setup.sh
+# writes the same values to .env.cloud.
+project_id      = "flashtix-cmpe48a"
+billing_account = "XXXXXX-XXXXXX-XXXXXX"
+
+# budget_amount     = 14700        # trial credit in the billing currency (TRY)
+# budget_start_date = "2026-09-27" # trial start
+# budget_end_date   = "2026-12-31"

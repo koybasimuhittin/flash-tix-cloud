@@ -23,3 +23,11 @@ loadtest/results/raw/
 .claude/worktrees/
 
 .DS_Store
+
+# Terraform (never commit state or real variable values; the lock file IS committed)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
