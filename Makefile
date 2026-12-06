@@ -139,7 +139,14 @@ deploy: ## Apply the GKE overlay (Terraform renders its config first); MONOLITH=
 
 # Knobs are Terraform variables, so every run's config.json records them. The defaults are the
 # baseline: run it without VARS to go back. Keeps the Locust VM.
+# The knobs are also written to EXP_VARS_FILE (local, gitignored): -var values last for one apply
+# only, so a later `make loadtest-vm` (after a Spot preemption) would otherwise put the Terraform
+# knobs (ticket_fn_max_instances, gke_min_nodes) back to their defaults in the middle of an
+# experiment. cloud-up and cloud-down go back to the baseline and forget them.
+EXP_VARS_FILE := infra/terraform/.experiment-vars
+EXP_VARS = $(shell cat $(EXP_VARS_FILE) 2>/dev/null)
 experiment-config: ## Set experiment knobs and redeploy: make experiment-config VARS='-var hpa_cpu_target=50'
+	@printf '%s\n' "$(VARS)" > $(EXP_VARS_FILE)
 	$(TF) apply -auto-approve -var locust_vm=true $(VARS)
 	$(MAKE) --no-print-directory deploy $(if $(findstring monolith=true,$(VARS)),MONOLITH=1)
 
@@ -165,11 +172,13 @@ RESIZE = gcloud container clusters resize flashtix --node-pool main --zone $(GCP
 .PHONY: cloud-up cloud-down cloud-status
 cloud-down: ## Stop everything billable: load balancer, GKE nodes, data-vm, report schedule
 	-kubectl -n flashtix patch svc gateway -p '{"spec":{"type":"ClusterIP"}}'
+	@rm -f $(EXP_VARS_FILE)
 	$(TF) apply -auto-approve -var stack_up=false
 	$(RESIZE) 0
 	@$(MAKE) --no-print-directory cloud-status
 
 cloud-up: ## Start the stack again (after cloud-down) and print the new URL
+	@rm -f $(EXP_VARS_FILE)
 	$(TF) apply -auto-approve -var stack_up=true
 	$(RESIZE) $(GKE_NODES)
 	kubectl -n flashtix patch svc gateway -p '{"spec":{"type":"LoadBalancer"}}'
@@ -185,13 +194,13 @@ cloud-status: ## What is billable right now (VMs, load balancer rules, GKE nodes
 
 # ── Load testing (loadtest/README.md) ───────────────────────────────────────
 .PHONY: loadtest-vm loadtest-vm-down loadtest
-loadtest-vm: ## Create the Spot Locust VM (~$0.02/h); cloud-down removes it too
-	$(TF) apply -auto-approve -var locust_vm=true
+loadtest-vm: ## Create the Spot Locust VM (~$0.02/h), keeping the experiment knobs; cloud-down removes it too
+	$(TF) apply -auto-approve -var locust_vm=true $(EXP_VARS)
 	@until gcloud compute ssh locust --zone $(GCP_ZONE) --tunnel-through-iap --quiet \
 	  --command 'test -x /opt/locust/bin/locust' 2>/dev/null; do sleep 10; done; echo "locust VM ready"
 
 loadtest-vm-down: ## Delete the Locust VM, keep the rest of the stack up
-	$(TF) apply -auto-approve -var locust_vm=false
+	$(TF) apply -auto-approve -var locust_vm=false $(EXP_VARS)
 
 loadtest: ## One experiment run: make loadtest exp=E1 label=run1 SHAPE=ramp USERS=600
 	loadtest/run_experiment.sh $(exp) $(label)

@@ -49,7 +49,7 @@ make cloud-down          # ~3 min. Ends with cloud-status: expect data-vm TERMIN
 
 ## 4. The runs
 
-Each `make loadtest` creates a fresh event and waits until every HPA is back at its minimum replicas. Then it runs Locust on the VM with no manual steps and copies everything to `loadtest/results/<exp>/<timestamp>-<label>/`. A run takes its shape's duration plus ~2 min. **Run every configuration twice.** Don't touch the cluster during a run.
+Each `make loadtest` creates a fresh event and waits until every HPA is back at its minimum replicas. Then it runs Locust on the VM with no manual steps and copies everything to `loadtest/results/<exp>/<timestamp>-<label>/`. A run takes its shape's duration plus ~2 min, and then waits until Cloud Monitoring has the run's last minutes (up to 4.5 min after Locust stops; the next run would wait that long for the HPAs anyway). **Run every configuration twice.** Don't touch the cluster during a run.
 
 **E1 (capacity), already done on 2026-12-06 if `loadtest/results/E1/` has two runs.** Look at `run.png` of those runs. The point where p95 or failures bend upwards is the capacity: call it `C` users. Use about **0.6 × C** as `USERS` for E2 and E7, so the system is loaded but not failing. (If E1 is missing: `make loadtest exp=E1 label=run1 SHAPE=ramp STEP=50 STEP_S=60 USERS=800`, then the same with `label=run2`.)
 
@@ -161,7 +161,7 @@ Commit the results with a PR: branch → `git add loadtest/results/<exp>` → co
 | `make loadtest` → "no load balancer IP" | run `make cloud-up` first |
 | a run's `oversell.txt` is not clean | **stop and report it**: a seat was sold twice (has never happened) |
 | failures right at the start of a run after `cloud-up` | cold pods. The first run of a session can be a throw-away warm-up (`exp=warmup`, delete the folder) |
-| the Spot Locust VM was preempted (run ends early, `locust.log` cut off) | delete that run's folder, `make loadtest-vm`, and repeat the run |
+| the Spot Locust VM was preempted (run ends early, `locust.log` cut off) | delete that run's folder, `make loadtest-vm`, and repeat the run. `loadtest-vm` re-applies the knobs of your last `make experiment-config`; check `ticket_fn` in the next run's `config.json` |
 | Terraform "Error acquiring the state lock" | someone else is applying. Wait. Use `terraform force-unlock` only if you are sure nobody is. |
 | `gcloud compute ssh` asks to create a key or warns about NumPy | normal on first use; accept |
 | anything left running after `cloud-down` | `make cloud-status`, then HANDOFF.md §4 |
