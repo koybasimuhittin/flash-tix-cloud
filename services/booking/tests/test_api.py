@@ -15,6 +15,7 @@ import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
+from redis.exceptions import ConnectionError as RedisConnectionError
 
 from booking_svc.holds import hold_zset_key
 from booking_svc.models import Booking, BookingSeat
@@ -373,6 +374,69 @@ def test_database_constraint_is_the_final_guard(client):
     assert response.status_code == 409
     assert response.json()["detail"] == {"code": "SEATS_ALREADY_SOLD", "seats": ["A-4-4"]}
     assert availability(client, event)["sold"] == ["A-4-4"]  # Redis re-synced
+
+
+def test_redis_failure_after_commit_does_not_fail_the_purchase(client, monkeypatch):
+    """Once the booking is committed, a Redis error in mark_sold must not turn into a 500 or
+    lose the booking.confirmed event; mark_sold is retried after the response."""
+    published, calls = [], []
+
+    class Recorder:
+        async def publish(self, payload: dict) -> None:
+            published.append(payload["booking_id"])
+
+        async def aclose(self) -> None:
+            return None
+
+    holds = state(client).holds
+    real_mark_sold = holds.mark_sold
+
+    async def flaky_mark_sold(event_id: int, seats: list[str]) -> None:
+        calls.append(seats)
+        if len(calls) == 1:
+            raise RedisConnectionError("Too many connections")
+        await real_mark_sold(event_id, seats)
+
+    monkeypatch.setattr(holds, "mark_sold", flaky_mark_sold)
+    monkeypatch.setattr(state(client), "publisher", Recorder())
+    monkeypatch.setattr("booking_svc.routes.MARK_SOLD_RETRY_DELAY_S", 0)
+
+    event, user = make_event(), new_user()
+    assert hold(client, user, event, ["A-5-5"]).status_code == 200
+    bought = purchase(client, user, event, ["A-5-5"])
+
+    assert bought.status_code == 201
+    assert published == [bought.json()["id"]]
+    assert calls == [["A-5-5"], ["A-5-5"]]  # failed in the request, succeeded in the retry
+    seen = availability(client, event)
+    assert (seen["sold"], seen["held"]) == (["A-5-5"], [])
+
+
+def test_seat_stays_unsellable_if_redis_never_learns_it_was_sold(client, monkeypatch):
+    """Every mark_sold fails: the booking still stands, and after the hold lapses the
+    database constraint stops a second sale (and re-syncs Redis)."""
+    holds = state(client).holds
+    real_mark_sold = holds.mark_sold
+
+    async def broken_mark_sold(event_id: int, seats: list[str]) -> None:
+        raise RedisConnectionError("Too many connections")
+
+    monkeypatch.setattr("booking_svc.routes.MARK_SOLD_RETRY_DELAY_S", 0)
+    event, buyer, other = make_event(), new_user(), new_user()
+    hold(client, buyer, event, ["A-5-6"])
+    monkeypatch.setattr(holds, "mark_sold", broken_mark_sold)
+    assert purchase(client, buyer, event, ["A-5-6"]).status_code == 201
+    monkeypatch.setattr(holds, "mark_sold", real_mark_sold)
+
+    async def expire() -> None:
+        await holds.redis.zadd(hold_zset_key(event), {"A-5-6": 1})
+
+    client.portal.call(expire)
+    assert hold(client, other, event, ["A-5-6"]).status_code == 200  # Redis thinks it is free
+    response = purchase(client, other, event, ["A-5-6"])
+    assert response.status_code == 409
+    assert response.json()["detail"] == {"code": "SEATS_ALREADY_SOLD", "seats": ["A-5-6"]}
+    assert availability(client, event)["sold"] == ["A-5-6"]
 
 
 def test_concurrent_buyers_get_a_seat_exactly_once(client):
