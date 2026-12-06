@@ -10,7 +10,7 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | Platform-neutral base app | `github.com/koybasimuhittin/flash-tix` (public). It is the `upstream` remote here, push disabled. **It must never get cloud code.** |
 | Course docs, plan, status, design rationale, agent memory | `github.com/koybasimuhittin/flash-tix-course` (private) |
 | GCP project | `flashtix-cmpe48a` (number 776465575685), region `us-central1`, zone `us-central1-a` |
-| Billing | account `0155A0-4B3348-B7D707`, billed in **TRY**; Free Trial (8 concurrent vCPUs, no quota increases) |
+| Billing | account `0155A0-4B3348-B7D707`, billed in **TRY**; a full account since 2026-12-06 (the Free Trial's 8-vCPU cap is gone). The trial credit stays, but **spend beyond it is charged to the card** |
 | Terraform state | `gs://flashtix-cmpe48a-tfstate` (versioned), shared |
 | Budget alert | `flashtix-trial-credit`: ₺14,700 ≈ $300, at 25 / 40 / 50 / 75 / 90 % of usage before credits |
 | Trial credit expiry | **≈ 2026-12-26** (the trial started ≈ 2026-09-27). Finish all cloud work, screenshots and the demo video before Dec 25. |
@@ -59,10 +59,10 @@ Everything secret is reproducible from Terraform state. Nothing secret is in git
 
 ## 4. Cost rules and teardown
 
-- Rates: dev ≈ **$0.21/h** (2 nodes + e2-medium VM + LB + NAT), load test ≈ **$0.31/h** (adds the Locust VM). Total plan ≈ $51–56, ceiling $120.
+- Rates (estimates from list prices): up and idle ≈ **$0.18/h** (1 node + e2-standard-2 VM + LB + NAT), load test at peak ≈ **$0.55/h** (6 nodes + the Locust VM). Total plan ≈ $51–56, ceiling $120. **Never spend more than the trial credit:** the account is a full one now, so anything beyond the credit, or after it expires, goes to the card.
 - **Never leave it running.** Start a session with `make cloud-up` (prints the new URL) and end it with `make cloud-down`. That command ends with `make cloud-status`; expect `data-vm TERMINATED` and no forwarding rules. Details: `docs/cloud-runbook.md` §4.
 - **The stack is DOWN between sessions.** A plain `make tf-apply` brings it up (`stack_up` defaults to true), so run `make cloud-down` afterwards.
-- The **8-vCPU** trial cap means: GKE max 2 × e2-standard-2 + data-vm 2 + one Locust VM 2. Don't raise `gke_max_nodes` or add VMs.
+- Peak is **16 vCPUs**: GKE max 6 × e2-standard-2 + data-vm 2 + one Locust VM 2 (`E2_CPUS` quota: 24). Sizing and its reasons: `docs/cloud-runbook.md` §2. Until 2026-12-06 the Free Trial capped the stack at 8 vCPUs (2 nodes); E1 in `loadtest/results/E1/` was measured on that layout.
 
 ## 5. Working rules (agreed with the user)
 
@@ -92,6 +92,6 @@ Everything secret is reproducible from Terraform state. Nothing secret is in git
 - **Apple Silicon:** images are built with `docker buildx build --platform linux/amd64` (`make images`). A dangling `~/.docker/cli-plugins/docker-buildx` link left by an uninstalled Docker Desktop breaks buildx; Homebrew's `docker-buildx` works.
 - **zsh:** quote globs (`--include='*.py'`). `timeout` and `tac` don't exist on macOS.
 - **New load balancer warm-up:** the IP appears 1–2 min before the LB forwards traffic. `make cloud-up` waits for `/gateway/healthz`, so run seed and smoke only after it prints `up:`.
-- **First requests after cloud-up can be slow** (cold pods, bcrypt on a 200m auth pod). One `make cloud-seed` timed out right after cloud-up; rerunning it works.
+- **First requests after cloud-up can be slow** (cold pods, bcrypt on one auth pod). One `make cloud-seed` timed out right after cloud-up; rerunning it works.
 - **Locust VM:** `make loadtest-vm` installs Locust on first boot (~2 min). `cloud-down`/`cloud-up` delete it (`locust_vm` defaults to false).
 - **Terraform auth:** the `make tf-*` targets use `gcloud auth print-access-token`, so application-default credentials aren't needed.

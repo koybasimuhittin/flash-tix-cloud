@@ -87,15 +87,15 @@ scripts/    seed, smoke, oversell, checks, gcp-setup.sh (one-time cloud wizard)
 
 ## Run it on Google Cloud
 
-The same images and code, configured through environment variables only (`EVENT_BACKEND=pubsub`, `STORAGE_BACKEND=gcs`, URLs, credentials). Everything is Terraform (`infra/terraform/`) plus one kustomize overlay (`infra/k8s/overlays/gke/`). Region `us-central1`, sized to the Free Trial's 8-vCPU cap.
+The same images and code, configured through environment variables only (`EVENT_BACKEND=pubsub`, `STORAGE_BACKEND=gcs`, URLs, credentials). Everything is Terraform (`infra/terraform/`) plus one kustomize overlay (`infra/k8s/overlays/gke/`). Region `us-central1`, sized for 16 vCPUs at peak (6 nodes, the data VM and the load generator).
 
 ```
 Locust VM (Spot) ─┐
-browser ──────────┴► L4 load balancer ─► GKE Standard, zonal, 1–2 × e2-standard-2 (Cluster Autoscaler)
+browser ──────────┴► L4 load balancer ─► GKE Standard, zonal, 1–6 × e2-standard-2 (Cluster Autoscaler)
                                           gateway ─► auth · catalog · booking · frontend   (Deployments + HPA)
                                                           │ private IP              │ Pub/Sub publish
                                                           ▼                         ▼
-                              data-vm (e2-medium, no public IP)        topic booking-confirmed
+                              data-vm (e2-standard-2, no public IP)    topic booking-confirmed
                               PostgreSQL 16 + Redis 7                    │ push (OIDC), retry, DLQ
                                     ▲                                    ▼
                                     │ Direct VPC egress        Cloud Function ticket-pdf ─► GCS tickets/

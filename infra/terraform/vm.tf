@@ -33,7 +33,7 @@ resource "google_compute_instance" "data_vm" {
   machine_type = var.data_vm_machine_type
   tags         = ["data-vm"]
 
-  # Lets Terraform change the machine type (e2-medium for dev, e2-standard-2 for load tests).
+  # Lets Terraform change the machine type (var.data_vm_machine_type).
   allow_stopping_for_update = true
 
   # make cloud-down stops the VM (the disk and the data stay; only the disk is billed).
