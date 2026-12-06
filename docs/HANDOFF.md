@@ -24,8 +24,8 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | 1: tools, setup wizard, quotas, budget alerts | done (PRs #2, #3, #5) |
 | 2: Pub/Sub publisher, GCS storage, `ticket_pdf` + `daily_report` functions | done (PR #7) |
 | 3: network, Cloud NAT, data-vm (Postgres 16 + Redis 7) | done, applied and verified (PR #9) |
-| 3: GKE cluster, Artifact Registry, files bucket, manifests | **in progress** (branch `feat/gke-k8s`). Terraform applied; images being pushed; first deploy (`EVENT_BACKEND=log`) not yet verified. |
-| 4: deploy and smoke against the LB | next |
+| 3: GKE cluster, Artifact Registry, files bucket, manifests | done (images `:da969f4` in Artifact Registry) |
+| 4: first deploy with `EVENT_BACKEND=log` | done 2026-12-06. All pods Ready on 1 node; `make cloud-seed` OK; `make cloud-smoke` passes up to the ticket step, as expected without Pub/Sub. |
 | 5: Pub/Sub topic + push subscription + DLQ + `ticket-pdf` function | todo |
 | 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | todo |
 | 7: `make cloud-up` / `cloud-down` | todo. **Until it exists, tear down by hand (§4).** |
