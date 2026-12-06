@@ -217,9 +217,11 @@ banner "FlashTix: one-time Google Cloud setup"
 stage "Local tools"
 say "Checking the command-line tools the cloud work needs."
 missing=0
-for t in gcloud terraform kubectl gke-gcloud-auth-plugin gh; do
+for t in gcloud terraform kubectl gke-gcloud-auth-plugin; do
   if command -v "$t" >/dev/null 2>&1; then note "✓ $t"; else warn "missing: $t"; missing=1; fi
 done
+# gh only sends the teammate's GitHub invite (stage 7), so the setup works without it.
+if command -v gh >/dev/null 2>&1; then note "✓ gh"; else note "gh not found (optional: only the GitHub invite in stage 7 needs it)"; fi
 if (( missing )); then
   say "Install them first (see docs/cloud-runbook.md §1), then re-run this wizard."
   exit 1

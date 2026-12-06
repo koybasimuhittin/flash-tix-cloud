@@ -31,8 +31,8 @@ Everything runs in Docker Compose.
 ### Start
 
 ```bash
-git clone https://github.com/koybasimuhittin/flash-tix.git
-cd flash-tix
+git clone https://github.com/koybasimuhittin/flash-tix-cloud.git
+cd flash-tix-cloud
 make up      # creates .env and JWT keys, builds every image, waits until all are healthy
 make seed    # demo events; the 1000-seat flash sale opens 2 minutes after each run
 make smoke   # end-to-end check (must end with "smoke test passed")
@@ -104,7 +104,7 @@ browser ──────────┴► L4 load balancer ─► GKE Standar
 
 ### From zero to a running stack
 
-Prerequisites: `gcloud`, `terraform`, `kubectl` + `gke-gcloud-auth-plugin`, Docker with buildx, Python 3.12+. Details and the cost rules: [`docs/cloud-runbook.md`](docs/cloud-runbook.md).
+Prerequisites: `gcloud`, `terraform`, `kubectl` + `gke-gcloud-auth-plugin`, Docker with buildx, Python 3.12+. Details and the cost rules: [`docs/cloud-runbook.md`](docs/cloud-runbook.md). Run everything from the root of this repository (the clone from [Run it locally](#run-it-locally)).
 
 ```bash
 scripts/gcp-setup.sh            # once: login, project, billing, state bucket, quota check (browser steps)
@@ -116,6 +116,19 @@ make deploy                     # the GKE overlay; Terraform rendered its config
 make cloud-url                  # http://<load-balancer-ip>
 make cloud-seed && make cloud-smoke    # demo events; end-to-end check incl. the PDF via Pub/Sub
 ```
+
+Two things to check on a new Google Cloud account:
+
+- **Budget alert currency.** `budget.tf` creates a budget alert, and a budget must use the billing account's currency. The defaults fit our account (TRY, trial window 2026-09-27 to 2026-12-31). For any other account, add these to `terraform.tfvars` before `make tf-apply` (see `infra/terraform/terraform.tfvars.example`):
+
+  ```hcl
+  budget_currency   = "USD"
+  budget_amount     = 300
+  budget_start_date = "2026-09-27"   # the day the trial started
+  budget_end_date   = "2026-12-31"
+  ```
+
+- **The load balancer needs 1–2 minutes** after the first `make deploy`. Until then `make cloud-url` prints `http://` without an address. Run `make cloud-seed` once the address answers; if the first try times out (cold pods), run it again.
 
 ### Every session after that
 
