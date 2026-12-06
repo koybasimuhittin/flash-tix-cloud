@@ -1,0 +1,73 @@
+# gateway: nginx, the only public entry point (one L4 load balancer, one forwarding rule).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  labels: {app: gateway, tier: edge}
+spec:
+  selector:
+    matchLabels: {app: gateway}
+  template:
+    metadata:
+      labels: {app: gateway, tier: edge}
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: nginx
+          image: IMAGE_REGISTRY/gateway:IMAGE_TAG
+          ports:
+            - containerPort: 80
+          envFrom:
+            - configMapRef:
+                name: flashtix-config
+          resources:
+            requests: {cpu: 50m, memory: 32Mi}
+            limits: {cpu: 500m, memory: 128Mi}
+          startupProbe:
+            httpGet: {path: /gateway/healthz, port: 80}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /gateway/healthz, port: 80}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /gateway/healthz, port: 80}
+            periodSeconds: 10
+          lifecycle:
+            preStop:
+              exec: {command: ["sleep", "5"]}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  type: LoadBalancer # ephemeral external IP; removed by cloud-down
+  externalTrafficPolicy: Cluster
+  selector: {app: gateway}
+  ports:
+    - port: 80
+      targetPort: 80
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: gateway
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: gateway}
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+        - {type: Pods, value: 4, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 300

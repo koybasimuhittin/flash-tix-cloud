@@ -91,3 +91,67 @@ variable "redis_maxmemory" {
   type        = string
   default     = "256mb"
 }
+
+# ── GKE ───────────────────────────────────────────────────────────────────
+
+variable "gke_min_nodes" {
+  description = "Cluster Autoscaler minimum (experiment E3 compares 1 vs 2)."
+  type        = number
+  default     = 1
+}
+
+variable "gke_max_nodes" {
+  description = "Cluster Autoscaler maximum. 2 fits the Free Trial's 8-vCPU cap."
+  type        = number
+  default     = 2
+}
+
+# ── Application config (rendered into the GKE overlay by k8s.tf) ──────────
+
+variable "event_backend" {
+  description = "log (first deploy) or pubsub (once the topic and the ticket function exist)."
+  type        = string
+  default     = "log"
+}
+
+variable "monolith" {
+  description = "Route every API through the monolith Deployment (experiment E7)."
+  type        = bool
+  default     = false
+}
+
+variable "kube_dns_ip" {
+  description = "kube-dns ClusterIP: nginx needs an explicit resolver (kubectl get svc kube-dns -n kube-system)."
+  type        = string
+  default     = "10.30.0.10"
+}
+
+variable "organizer_email" {
+  description = "Bootstrap organizer account (password is generated)."
+  type        = string
+  default     = "organizer@example.com"
+}
+
+variable "catalog_cache_enabled" {
+  description = "Experiment E4 toggle."
+  type        = bool
+  default     = true
+}
+
+variable "mock_payment_latency_ms" {
+  description = "Simulated payment provider latency."
+  type        = number
+  default     = 0
+}
+
+variable "gateway_access_log" {
+  description = "/dev/stdout, or off during load tests (log volume is billed)."
+  type        = string
+  default     = "/dev/stdout"
+}
+
+variable "booking_rate_limit" {
+  description = "Per-token booking rate limit per gateway pod (nginx limit_req)."
+  type        = string
+  default     = "5r/s"
+}

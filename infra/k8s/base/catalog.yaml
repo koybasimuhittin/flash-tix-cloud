@@ -1,0 +1,92 @@
+# catalog-service: Read-heavy, served mostly from the Redis cache.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  labels: {app: catalog-service, tier: api}
+spec:
+  selector:
+    matchLabels: {app: catalog-service}
+  template:
+    metadata:
+      labels: {app: catalog-service, tier: api}
+    spec:
+      terminationGracePeriodSeconds: 20
+      containers:
+        - name: app
+          image: IMAGE_REGISTRY/catalog:IMAGE_TAG
+          ports:
+            - containerPort: 8000
+          env:
+            - name: SERVICE_NAME
+              value: catalog
+          envFrom:
+            - configMapRef:
+                name: flashtix-config
+            - secretRef:
+                name: flashtix-secrets
+          resources:
+            requests: {cpu: 100m, memory: 192Mi}
+            limits: {cpu: 1000m, memory: 512Mi}
+          # Startup: up to 2 min for the first DB connection / schema; readiness keeps a pod out
+          # of the Service until it can serve; liveness only restarts a hung process.
+          startupProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 2
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /readyz, port: 8000}
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet: {path: /healthz, port: 8000}
+            periodSeconds: 10
+            failureThreshold: 3
+          lifecycle:
+            preStop:
+              # Let endpoint removal reach the gateway before the process gets SIGTERM.
+              exec: {command: ["sleep", "5"]}
+          volumeMounts:
+            - name: jwt
+              mountPath: /secrets
+              readOnly: true
+      volumes:
+        - name: jwt
+          secret:
+            secretName: flashtix-jwt
+            items:
+              - key: jwt_public.pem
+                path: jwt_public.pem
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+spec:
+  selector: {app: catalog-service}
+  ports:
+    - port: 8000
+      targetPort: 8000
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: catalog-service
+spec:
+  scaleTargetRef: {apiVersion: apps/v1, kind: Deployment, name: catalog-service}
+  minReplicas: 1
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: {type: Utilization, averageUtilization: 70}
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      selectPolicy: Max
+      policies:
+        - {type: Percent, value: 100, periodSeconds: 15}
+        - {type: Pods, value: 4, periodSeconds: 15}
+    scaleDown:
+      stabilizationWindowSeconds: 300

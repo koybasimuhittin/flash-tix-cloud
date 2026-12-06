@@ -1,0 +1,14 @@
+# Platform-neutral base. Placeholders filled in at deploy time (make deploy):
+#   IMAGE_REGISTRY / IMAGE_TAG  → Artifact Registry path and git short SHA
+#   BOOKING_GSA                 → booking-svc@<project>.iam.gserviceaccount.com
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flashtix
+resources:
+  - namespace.yaml
+  - service-account.yaml
+  - auth.yaml
+  - catalog.yaml
+  - booking.yaml
+  - gateway.yaml
+  - frontend.yaml

@@ -1,0 +1,15 @@
+# GKE overlay: config and secrets come from files Terraform renders into generated/
+# (gitignored): config.env, secrets.env, jwt_private.pem, jwt_public.pem.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flashtix
+resources:
+  - ../../base
+configMapGenerator:
+  - name: flashtix-config
+    envs: [generated/config.env]
+secretGenerator:
+  - name: flashtix-secrets
+    envs: [generated/secrets.env]
+  - name: flashtix-jwt
+    files: [generated/jwt_private.pem, generated/jwt_public.pem]

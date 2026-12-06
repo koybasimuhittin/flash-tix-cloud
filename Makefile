@@ -93,3 +93,47 @@ tf-apply: ## Terraform apply
 
 tf-fmt: ## Format Terraform files
 	terraform -chdir=$(TF_DIR) fmt -recursive
+
+GCP_PROJECT ?= $(shell gcloud config get-value project 2>/dev/null)
+GCP_REGION  ?= us-central1
+REGISTRY    ?= $(GCP_REGION)-docker.pkg.dev/$(GCP_PROJECT)/flashtix
+TAG         ?= $(shell git rev-parse --short HEAD)
+# GKE nodes are amd64; Apple Silicon builds arm64 unless told otherwise.
+BUILD := docker buildx build --platform linux/amd64 --push
+
+.PHONY: images registry-login
+registry-login: ## Let docker push to Artifact Registry (adds a credential helper, once)
+	gcloud auth configure-docker $(GCP_REGION)-docker.pkg.dev --quiet
+
+images: ## Build amd64 images and push them to Artifact Registry, tagged with the git short SHA
+	$(BUILD) -f services/Dockerfile --build-arg SERVICE=auth    -t $(REGISTRY)/auth:$(TAG) services
+	$(BUILD) -f services/Dockerfile --build-arg SERVICE=catalog -t $(REGISTRY)/catalog:$(TAG) services
+	$(BUILD) -f services/Dockerfile --build-arg SERVICE=booking -t $(REGISTRY)/booking:$(TAG) services
+	$(BUILD) -f services/monolith/Dockerfile -t $(REGISTRY)/monolith:$(TAG) services
+	$(BUILD) -t $(REGISTRY)/gateway:$(TAG) gateway
+	$(BUILD) -t $(REGISTRY)/frontend:$(TAG) frontend
+	@echo "pushed $(REGISTRY)/*:$(TAG)"
+
+K8S_OVERLAY ?= infra/k8s/overlays/gke
+BOOKING_GSA := booking-svc@$(GCP_PROJECT).iam.gserviceaccount.com
+LB_IP = $$(kubectl -n flashtix get svc gateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+CLOUD_CLIENT = set -a && . ./.env.cloud-client && set +a && FLASHTIX_URL=http://$(LB_IP)
+
+.PHONY: kube-credentials deploy cloud-url cloud-seed cloud-smoke
+kube-credentials: ## Point kubectl at the GKE cluster
+	gcloud container clusters get-credentials flashtix --zone $(GCP_REGION)-a --project $(GCP_PROJECT)
+
+deploy: ## Apply the GKE overlay with images :TAG (Terraform renders its config first)
+	kubectl kustomize $(K8S_OVERLAY) \
+	  | sed -e 's#IMAGE_REGISTRY#$(REGISTRY)#g' -e 's#IMAGE_TAG#$(TAG)#g' -e 's#BOOKING_GSA#$(BOOKING_GSA)#g' \
+	  | kubectl apply -f -
+	kubectl -n flashtix rollout status deploy --timeout=300s
+
+cloud-url: ## Print the gateway's public URL (changes after every cloud-down/up)
+	@echo http://$(LB_IP)
+
+cloud-seed: ## make seed against the cloud load balancer
+	@$(CLOUD_CLIENT) python3 scripts/seed.py
+
+cloud-smoke: ## make smoke against the cloud load balancer
+	@$(CLOUD_CLIENT) python3 scripts/smoke_test.py
