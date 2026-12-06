@@ -17,3 +17,6 @@ patches:
   # Every HPA's CPU target comes from Terraform (var.hpa_cpu_target, experiment E2).
   - path: generated/hpa-target.yaml
     target: {kind: HorizontalPodAutoscaler}
+  # Startup + readiness probes on/off for the API tier (var.readiness_probes, experiment E8).
+  - path: generated/probes.yaml
+    target: {kind: Deployment, labelSelector: tier=api}

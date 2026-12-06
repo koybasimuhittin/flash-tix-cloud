@@ -88,9 +88,49 @@ make experiment-config                                # back to the baseline (mi
 
 Look at: total CPU (`deploy,*,cpu_millicores`), pod count, p95, and how fast replicas rise.
 
+**E3: cold vs. warm start at the flash-sale moment** (same flash parameters as E6, so E6's `max5` runs double as extra data):
+
+```bash
+# cold: 1 node at T0. After earlier runs the autoscaler needs ~10 min to drop the second node.
+until [ "$(kubectl get nodes --no-headers | wc -l | tr -d ' ')" -eq 1 ]; do sleep 30; done
+make loadtest exp=E3 label=cold-run1 SHAPE=flash USERS=1000 DURATION=300
+until [ "$(kubectl get nodes --no-headers | wc -l | tr -d ' ')" -eq 1 ]; do sleep 30; done
+make loadtest exp=E3 label=cold-run2 SHAPE=flash USERS=1000 DURATION=300
+# warm: 2 nodes already there at T0
+make experiment-config VARS="-var gke_min_nodes=2"
+gcloud container clusters resize flashtix --node-pool main --zone us-central1-a --num-nodes 2 --quiet
+make loadtest exp=E3 label=warm-run1 SHAPE=flash USERS=1000 DURATION=300
+make loadtest exp=E3 label=warm-run2 SHAPE=flash USERS=1000 DURATION=300
+make experiment-config                                # back to min 1 node
+```
+
+Look at: failures and p95 in the first ~2 min after T0, and `cluster,pods,pending` and `cluster,nodes,count` in `metrics.csv`. How long do new pods wait for a node? Check `start_nodes` in each run's `config.json` (cold must be 1, warm 2).
+
+**E4: catalog cache** (same `USERS` as E2; the cache-on runs are E2's `t70` runs):
+
+```bash
+make experiment-config VARS="-var catalog_cache_enabled=false"
+make loadtest exp=E4 label=nocache-run1 SHAPE=steady USERS=<0.6C> DURATION=600
+make loadtest exp=E4 label=nocache-run2 SHAPE=steady USERS=<0.6C> DURATION=600
+make experiment-config
+```
+
+Look at: p95 of `/api/events?city` and `/api/events/{id}` (`locust_stats.csv`), catalog CPU and replicas (`metrics.csv`), and data-vm CPU (`monitoring.csv`, `data_vm_cpu`). With the cache off, every catalog read goes to Postgres.
+
+**E8: readiness probes** (flash parameters as E6; the probes-on runs are E6's `max5` runs):
+
+```bash
+make experiment-config VARS="-var readiness_probes=false"   # API pods lose startup + readiness probes
+make loadtest exp=E8 label=noprobes-run1 SHAPE=flash USERS=1000 DURATION=300
+make loadtest exp=E8 label=noprobes-run2 SHAPE=flash USERS=1000 DURATION=300
+make experiment-config                                       # probes back on
+```
+
+Look at: failures/s while the HPAs add pods (`run.png`, `locust_failures.csv`: 502s and connection errors). Without probes, a new pod gets traffic as soon as its container starts, before it can serve. Liveness probes stay on in both cases.
+
 **Always end with `make experiment-config` (no VARS)**, so the next session starts from the baseline. Then run `make cloud-down`.
 
-Session plan, if everything goes well: E6 ≈ 50 min, E2 ≈ 75 min, E7 ≈ 30 min. That is ≈ 3 h ≈ $1 in total. Two shorter sessions are fine too.
+Session plan, if everything goes well: E6 ≈ 50 min, E2 ≈ 75 min, E7 ≈ 30 min (the must-haves, ≈ 3 h ≈ $1), then E3 ≈ 45 min, E4 ≈ 25 min and E8 ≈ 20 min (≈ 1.5 h ≈ $0.5). Two or three shorter sessions are fine too. Do the must-haves first.
 
 ## 5. Charts and results
 
