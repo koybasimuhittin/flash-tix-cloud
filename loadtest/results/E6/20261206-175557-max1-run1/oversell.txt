@@ -1,0 +1,2 @@
+ok    no seat sold twice
+ok    sold <= capacity for 15 event(s)

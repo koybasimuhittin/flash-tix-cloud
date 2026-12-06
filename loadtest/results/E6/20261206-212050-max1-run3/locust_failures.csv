@@ -1,0 +1,11 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/register,LocustBadStatusCode(code=504),31,2026-12-06T18:23:37Z,2026-12-06T18:24:10Z
+POST,/api/auth/login,CatchResponseError('login 504'),4,2026-12-06T18:24:08Z,2026-12-06T18:24:08Z
+POST,/api/auth/login,CatchResponseError('login 500'),101,2026-12-06T18:23:38Z,2026-12-06T18:24:04Z
+POST,/api/auth/register,"RetriesExceeded('http://136.80.194.179/api/auth/register', 0, original=timed out)",19,2026-12-06T18:24:07Z,2026-12-06T18:24:13Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),20,2026-12-06T18:23:34Z,2026-12-06T18:23:59Z
+POST,/api/auth/login,LocustBadStatusCode(code=500),1,2026-12-06T18:24:03Z,2026-12-06T18:24:03Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),17,2026-12-06T18:23:26Z,2026-12-06T18:23:51Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),5,2026-12-06T18:23:49Z,2026-12-06T18:24:11Z
+POST,/api/auth/login,CatchResponseError('login 0'),51,2026-12-06T18:24:05Z,2026-12-06T18:24:10Z
+POST,/api/auth/login,LocustBadStatusCode(code=504),4,2026-12-06T18:23:37Z,2026-12-06T18:23:54Z

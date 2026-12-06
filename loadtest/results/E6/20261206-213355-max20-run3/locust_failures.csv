@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/register,LocustBadStatusCode(code=504),8,2026-12-06T18:36:42Z,2026-12-06T18:36:54Z
+POST,/api/auth/login,CatchResponseError('login 504'),2,2026-12-06T18:37:13Z,2026-12-06T18:37:13Z
+POST,/api/auth/login,CatchResponseError('login 500'),91,2026-12-06T18:36:40Z,2026-12-06T18:37:05Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),18,2026-12-06T18:36:32Z,2026-12-06T18:36:53Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),13,2026-12-06T18:36:27Z,2026-12-06T18:36:42Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),6,2026-12-06T18:36:49Z,2026-12-06T18:37:08Z
+POST,/api/auth/login,CatchResponseError('login 0'),58,2026-12-06T18:37:10Z,2026-12-06T18:37:15Z
+POST,/api/auth/login,LocustBadStatusCode(code=504),5,2026-12-06T18:36:42Z,2026-12-06T18:36:52Z

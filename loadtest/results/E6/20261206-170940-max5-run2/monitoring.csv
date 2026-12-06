@@ -1,0 +1,61 @@
+ts,series,labels,value
+2026-12-06T14:20:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.011395411974134125
+2026-12-06T14:19:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.029778578221967677
+2026-12-06T14:18:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.09019411062342045
+2026-12-06T14:17:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.09246280805179244
+2026-12-06T14:16:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.09239201854722552
+2026-12-06T14:15:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.10720167376722665
+2026-12-06T14:14:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.10407360884716799
+2026-12-06T14:13:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.009728412080067509
+2026-12-06T14:12:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.009411061778780549
+2026-12-06T14:11:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.010378217880573477
+2026-12-06T14:20:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.002452895706571686
+2026-12-06T14:19:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.041516839502827925
+2026-12-06T14:18:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.10659864392185672
+2026-12-06T14:17:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.131098837972678
+2026-12-06T14:16:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.13250222125716202
+2026-12-06T14:15:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.13394990432654907
+2026-12-06T14:14:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.09469883442777179
+2026-12-06T14:13:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.03467385843439198
+2026-12-06T14:12:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.011970769839647726
+2026-12-06T14:11:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.005386614131848451
+2026-12-06T14:20:00Z,pubsub_backlog,{},0
+2026-12-06T14:19:00Z,pubsub_backlog,{},0
+2026-12-06T14:18:00Z,pubsub_backlog,{},0
+2026-12-06T14:17:00Z,pubsub_backlog,{},0
+2026-12-06T14:16:00Z,pubsub_backlog,{},2
+2026-12-06T14:15:00Z,pubsub_backlog,{},0
+2026-12-06T14:14:00Z,pubsub_backlog,{},0
+2026-12-06T14:13:00Z,pubsub_backlog,{},0
+2026-12-06T14:12:00Z,pubsub_backlog,{},0
+2026-12-06T14:11:00Z,pubsub_backlog,{},0
+2026-12-06T14:20:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:19:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:18:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:17:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:16:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:15:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:14:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:13:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:12:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:11:00Z,pubsub_oldest_age_s,{},0
+2026-12-06T14:20:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:19:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:18:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:17:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:16:00Z,ticket_fn_instances,"{""state"": ""active""}",2
+2026-12-06T14:15:00Z,ticket_fn_instances,"{""state"": ""active""}",5
+2026-12-06T14:14:00Z,ticket_fn_instances,"{""state"": ""active""}",5
+2026-12-06T14:13:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:12:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:11:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-06T14:20:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-06T14:19:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-06T14:18:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-06T14:17:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-06T14:16:00Z,ticket_fn_instances,"{""state"": ""idle""}",3
+2026-12-06T14:15:00Z,ticket_fn_instances,"{""state"": ""idle""}",0
+2026-12-06T14:14:00Z,ticket_fn_instances,"{""state"": ""idle""}",1
+2026-12-06T14:13:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-06T14:12:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-06T14:11:00Z,ticket_fn_instances,"{""state"": ""idle""}",5

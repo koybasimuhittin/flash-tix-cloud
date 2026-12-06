@@ -1,0 +1,21 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/events/{id},"RetriesExceeded('http://136.80.194.179/api/events/20', 0, original=timed out)",13,2026-12-06T14:01:26Z,2026-12-06T14:01:29Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events?city=İstanbul', 0, original=timed out)",3,2026-12-06T14:01:28Z,2026-12-06T14:01:29Z
+POST,/api/booking/holds,CatchResponseError('hold 504'),8,2026-12-06T14:00:25Z,2026-12-06T14:00:52Z
+POST,/api/auth/login,CatchResponseError('login 500'),73,2026-12-06T14:00:35Z,2026-12-06T14:00:54Z
+POST,/api/auth/register,HTTPConnectionClosed('connection closed.'),1,2026-12-06T14:01:22Z,2026-12-06T14:01:22Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=502),109,2026-12-06T14:00:14Z,2026-12-06T14:00:15Z
+POST,/api/auth/register,"RetriesExceeded('http://136.80.194.179/api/auth/register', 0, original=timed out)",20,2026-12-06T14:01:03Z,2026-12-06T14:01:09Z
+POST,/api/auth/login,"RetriesExceeded('http://136.80.194.179/api/auth/login', 0, original=timed out)",6,2026-12-06T14:01:06Z,2026-12-06T14:01:18Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),13,2026-12-06T14:00:26Z,2026-12-06T14:00:39Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events?city=Ankara', 0, original=timed out)",2,2026-12-06T14:01:27Z,2026-12-06T14:01:27Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=504),1039,2026-12-06T14:00:17Z,2026-12-06T14:02:13Z
+GET,/api/booking/events/{id}/availability,"RetriesExceeded('http://136.80.194.179/api/booking/events/20/availability', 0, original=timed out)",17,2026-12-06T14:01:27Z,2026-12-06T14:01:59Z
+POST,/api/booking/holds,CatchResponseError('hold 0'),1,2026-12-06T14:01:29Z,2026-12-06T14:01:29Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events?city=İzmir', 0, original=timed out)",5,2026-12-06T14:01:26Z,2026-12-06T14:01:28Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),8,2026-12-06T14:00:20Z,2026-12-06T14:00:30Z
+POST,/api/booking/purchase,CatchResponseError('purchase 0'),1,2026-12-06T14:01:28Z,2026-12-06T14:01:28Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events', 0, original=timed out)",5,2026-12-06T14:01:26Z,2026-12-06T14:01:28Z
+POST,/api/booking/purchase,CatchResponseError('purchase 504'),4,2026-12-06T14:00:51Z,2026-12-06T14:00:53Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),2,2026-12-06T14:00:54Z,2026-12-06T14:01:08Z
+POST,/api/auth/login,CatchResponseError('login 0'),106,2026-12-06T14:01:01Z,2026-12-06T14:01:08Z
