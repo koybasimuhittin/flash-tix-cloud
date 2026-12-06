@@ -1,0 +1,327 @@
+{
+  "experiment": "E1",
+  "label": "run2",
+  "event_id": 13,
+  "start_epoch": 1796558223,
+  "end_epoch": 1796559192,
+  "t0_epoch": 0,
+  "git_sha": "79f4d01bc6c30d3ec879d981afc2c1409727c91b",
+  "knobs": {
+    "FLASHTIX_EVENT_ID": "13",
+    "FLASHTIX_SHAPE": "ramp",
+    "FLASHTIX_USER_COUNT": "2000",
+    "FLASHTIX_T0_EPOCH": "0",
+    "FLASHTIX_USERS": "800",
+    "FLASHTIX_STEP": "50",
+    "FLASHTIX_STEP_S": "60"
+  },
+  "seats": 20000,
+  "start_nodes": 2,
+  "app_config": {
+    "BOOKING_RATE_BURST": "10",
+    "BOOKING_RATE_LIMIT": "5r/s",
+    "BOOTSTRAP_ORGANIZER_EMAIL": "organizer@example.com",
+    "BOOTSTRAP_ORGANIZER_NAME": "Demo Organizer",
+    "CATALOG_CACHE_ENABLED": "true",
+    "CATALOG_CACHE_TTL_SECONDS": "30",
+    "CATALOG_URL": "http://catalog-service:8000",
+    "EVENT_BACKEND": "pubsub",
+    "GATEWAY_ACCESS_LOG": "/dev/stdout",
+    "GATEWAY_AUTH_UPSTREAM": "auth-service.flashtix.svc.cluster.local:8000",
+    "GATEWAY_BOOKING_UPSTREAM": "booking-service.flashtix.svc.cluster.local:8000",
+    "GATEWAY_CATALOG_UPSTREAM": "catalog-service.flashtix.svc.cluster.local:8000",
+    "GATEWAY_FRONTEND_UPSTREAM": "frontend.flashtix.svc.cluster.local:80",
+    "GATEWAY_RESOLVER": "10.30.0.10",
+    "GCS_BUCKET": "flashtix-cmpe48a-files",
+    "HOLD_TTL_SECONDS": "600",
+    "JWT_PRIVATE_KEY_PATH": "/secrets/jwt_private.pem",
+    "JWT_PUBLIC_KEY_PATH": "/secrets/jwt_public.pem",
+    "LOG_LEVEL": "INFO",
+    "MAX_SEATS_PER_BOOKING": "6",
+    "MOCK_PAYMENT_LATENCY_MS": "0",
+    "PUBSUB_TOPIC": "projects/flashtix-cmpe48a/topics/booking-confirmed",
+    "STORAGE_BACKEND": "gcs"
+  },
+  "mode": "microservices",
+  "hpa": {
+    "auth-service": {
+      "behavior": {
+        "scaleDown": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 300
+        },
+        "scaleUp": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            },
+            {
+              "periodSeconds": 15,
+              "type": "Pods",
+              "value": 4
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 0
+        }
+      },
+      "maxReplicas": 4,
+      "metrics": [
+        {
+          "resource": {
+            "name": "cpu",
+            "target": {
+              "averageUtilization": 70,
+              "type": "Utilization"
+            }
+          },
+          "type": "Resource"
+        }
+      ],
+      "minReplicas": 1,
+      "scaleTargetRef": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "auth-service"
+      }
+    },
+    "booking-service": {
+      "behavior": {
+        "scaleDown": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 300
+        },
+        "scaleUp": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            },
+            {
+              "periodSeconds": 15,
+              "type": "Pods",
+              "value": 4
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 0
+        }
+      },
+      "maxReplicas": 4,
+      "metrics": [
+        {
+          "resource": {
+            "name": "cpu",
+            "target": {
+              "averageUtilization": 70,
+              "type": "Utilization"
+            }
+          },
+          "type": "Resource"
+        }
+      ],
+      "minReplicas": 1,
+      "scaleTargetRef": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "booking-service"
+      }
+    },
+    "catalog-service": {
+      "behavior": {
+        "scaleDown": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 300
+        },
+        "scaleUp": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            },
+            {
+              "periodSeconds": 15,
+              "type": "Pods",
+              "value": 4
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 0
+        }
+      },
+      "maxReplicas": 4,
+      "metrics": [
+        {
+          "resource": {
+            "name": "cpu",
+            "target": {
+              "averageUtilization": 70,
+              "type": "Utilization"
+            }
+          },
+          "type": "Resource"
+        }
+      ],
+      "minReplicas": 1,
+      "scaleTargetRef": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "catalog-service"
+      }
+    },
+    "gateway": {
+      "behavior": {
+        "scaleDown": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 300
+        },
+        "scaleUp": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            },
+            {
+              "periodSeconds": 15,
+              "type": "Pods",
+              "value": 4
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 0
+        }
+      },
+      "maxReplicas": 3,
+      "metrics": [
+        {
+          "resource": {
+            "name": "cpu",
+            "target": {
+              "averageUtilization": 70,
+              "type": "Utilization"
+            }
+          },
+          "type": "Resource"
+        }
+      ],
+      "minReplicas": 1,
+      "scaleTargetRef": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "gateway"
+      }
+    }
+  },
+  "deployments": {
+    "auth-service": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/auth:da969f4",
+      "resources": {
+        "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+        },
+        "requests": {
+          "cpu": "200m",
+          "memory": "192Mi"
+        }
+      }
+    },
+    "booking-service": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/booking:da969f4",
+      "resources": {
+        "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+        },
+        "requests": {
+          "cpu": "150m",
+          "memory": "192Mi"
+        }
+      }
+    },
+    "catalog-service": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/catalog:da969f4",
+      "resources": {
+        "limits": {
+          "cpu": "1",
+          "memory": "512Mi"
+        },
+        "requests": {
+          "cpu": "100m",
+          "memory": "192Mi"
+        }
+      }
+    },
+    "frontend": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/frontend:da969f4",
+      "resources": {
+        "limits": {
+          "cpu": "200m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "25m",
+          "memory": "32Mi"
+        }
+      }
+    },
+    "gateway": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/gateway:da969f4",
+      "resources": {
+        "limits": {
+          "cpu": "500m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "50m",
+          "memory": "32Mi"
+        }
+      }
+    }
+  },
+  "node_pool": {
+    "autoscaling": {
+      "enabled": true,
+      "locationPolicy": "BALANCED",
+      "maxNodeCount": 2,
+      "minNodeCount": 1
+    },
+    "config": {
+      "machineType": "e2-standard-2"
+    }
+  },
+  "data_vm": "e2-medium"
+}

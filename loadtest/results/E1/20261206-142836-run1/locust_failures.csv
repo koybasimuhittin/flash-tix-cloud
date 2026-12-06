@@ -1,0 +1,12 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/booking/holds,CatchResponseError('hold 504'),196,2026-12-06T11:40:40Z,2026-12-06T11:47:35Z
+POST,/api/booking/holds,CatchResponseError('hold 502'),115,2026-12-06T11:41:56Z,2026-12-06T11:47:34Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=502),2093,2026-12-06T11:40:02Z,2026-12-06T11:47:34Z
+POST,/api/booking/purchase,CatchResponseError('purchase 502'),143,2026-12-06T11:40:02Z,2026-12-06T11:47:23Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=500),719,2026-12-06T11:39:57Z,2026-12-06T11:47:59Z
+POST,/api/booking/purchase,CatchResponseError('purchase 500'),39,2026-12-06T11:39:27Z,2026-12-06T11:47:59Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=504),3731,2026-12-06T11:40:35Z,2026-12-06T11:47:49Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),120,2026-12-06T11:37:14Z,2026-12-06T11:47:39Z
+POST,/api/booking/purchase,CatchResponseError('purchase 504'),88,2026-12-06T11:40:37Z,2026-12-06T11:47:34Z
+POST,/api/booking/holds,CatchResponseError('hold 500'),59,2026-12-06T11:40:52Z,2026-12-06T11:47:58Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),53,2026-12-06T11:37:14Z,2026-12-06T11:47:27Z
