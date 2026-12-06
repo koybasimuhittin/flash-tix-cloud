@@ -164,8 +164,9 @@ variable "ticket_fn_max_instances" {
   default     = 5
 }
 
-variable "report_schedule_paused" {
-  description = "Pause the daily report job (while data-vm is stopped)."
+variable "stack_up" {
+  description = "false = make cloud-down: data-vm stopped, node autoscaling off, report schedule paused."
   type        = bool
-  default     = false
+  default     = true
 }
+

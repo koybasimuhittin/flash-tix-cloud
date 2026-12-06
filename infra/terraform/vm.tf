@@ -36,6 +36,9 @@ resource "google_compute_instance" "data_vm" {
   # Lets Terraform change the machine type (e2-medium for dev, e2-standard-2 for load tests).
   allow_stopping_for_update = true
 
+  # make cloud-down stops the VM (the disk and the data stay; only the disk is billed).
+  desired_status = var.stack_up ? "RUNNING" : "TERMINATED"
+
   boot_disk {
     initialize_params {
       image = "ubuntu-os-cloud/ubuntu-2404-lts-amd64" # ships PostgreSQL 16 and Redis 7

@@ -1,6 +1,6 @@
 # Cloud runbook
 
-How to set up, run and tear down FlashTix on Google Cloud. Sections marked *planned* get filled in as the Terraform and Kubernetes code lands.
+How to set up, run and tear down FlashTix on Google Cloud. Sections marked *planned* are not written yet.
 
 **Cost rule:** the stack costs about **$0.21/h** while up (≈ $0.31/h during load tests). Left running 24/7 it would burn the $300 credit in under two months. **Always tear down after a session (§4).**
 
@@ -93,14 +93,23 @@ make tf-apply
 - **Currency:** the billing account bills in **TRY**, and a budget must use the account's currency. `budget_amount = 14700` is about $300 at ~49 TRY/USD; update it if the rate moves a lot.
 - Forecast-based thresholds are not allowed on a custom period, so all thresholds use actual spend.
 
-## 4. Per-session checklist (*planned*: `make cloud-up` / `make cloud-down`)
-
-After every session, check that nothing billable is left running:
+## 4. Per-session checklist
 
 ```bash
-gcloud compute instances list
-gcloud compute forwarding-rules list
+make cloud-up        # ~5-8 min: data-vm starts, 1 GKE node, load balancer; prints the new URL
+make cloud-seed      # optional: re-arm the flash sale
+# ... work ...
+make cloud-down      # ~3 min: load balancer removed, nodes to 0, data-vm stopped, report schedule paused
 ```
+
+`make cloud-down` ends with `make cloud-status`. Expect `data-vm TERMINATED`, no other instances and no forwarding rules. Run `make cloud-status` again whenever in doubt.
+
+How it works:
+- **Terraform variable `stack_up`.** `false` stops data-vm (`desired_status`), turns off node autoscaling and pauses the report schedule. With autoscaling still on, the Pending pods would make the autoscaler start a node again right away.
+- **Node count.** `gcloud container clusters resize` sets it to 0 or `GKE_NODES` (default 1). Terraform ignores `node_count`.
+- **Load balancer.** The gateway Service switches between `ClusterIP` and `LoadBalancer`; GKE deletes or creates the forwarding rule. The external IP changes every time (`make cloud-url`).
+- **What keeps existing while down** (cents per day): the data-vm disk with all data, the GKE control plane (the zonal fee is covered by the GKE free tier), images, buckets, Pub/Sub, functions, secrets.
+- A plain `make tf-apply` uses `stack_up = true`, so it also brings the stack up. Only use it when you mean to.
 
 ## 5. Cost checks
 
