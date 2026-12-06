@@ -35,3 +35,4 @@ crash.log
 # Rendered by Terraform (k8s.tf): config, secrets, JWT keys, cloud client creds
 infra/k8s/overlays/gke/generated/
 .env.cloud-client
+.build/

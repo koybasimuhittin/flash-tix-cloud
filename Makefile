@@ -117,9 +117,9 @@ images: ## Build amd64 images and push them to Artifact Registry, tagged with th
 K8S_OVERLAY ?= infra/k8s/overlays/gke
 BOOKING_GSA := booking-svc@$(GCP_PROJECT).iam.gserviceaccount.com
 LB_IP = $$(kubectl -n flashtix get svc gateway -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-CLOUD_CLIENT = set -a && . ./.env.cloud-client && set +a && FLASHTIX_URL=http://$(LB_IP)
+CLOUD_CLIENT = set -a && . ./.env.cloud-client && set +a && FLASHTIX_DATA_VM=data-vm FLASHTIX_URL=http://$(LB_IP)
 
-.PHONY: kube-credentials deploy cloud-url cloud-seed cloud-smoke
+.PHONY: kube-credentials deploy cloud-url cloud-seed cloud-smoke cloud-oversell
 kube-credentials: ## Point kubectl at the GKE cluster
 	gcloud container clusters get-credentials flashtix --zone $(GCP_REGION)-a --project $(GCP_PROJECT)
 
@@ -137,3 +137,6 @@ cloud-seed: ## make seed against the cloud load balancer
 
 cloud-smoke: ## make smoke against the cloud load balancer
 	@$(CLOUD_CLIENT) python3 scripts/smoke_test.py
+
+cloud-oversell: ## make oversell against the cloud (psql on data-vm over IAP); strict=1 after load tests
+	@$(CLOUD_CLIENT) python3 scripts/check_oversell.py $(if $(strict),--strict)
