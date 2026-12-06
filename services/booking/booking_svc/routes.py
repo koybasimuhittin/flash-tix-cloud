@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import time
 import uuid
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from fastapi import (
     status,
 )
 from fastapi.responses import JSONResponse
+from redis.exceptions import RedisError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
@@ -43,6 +45,9 @@ from flashtix_common.security import (
 )
 
 MAX_STATS_EVENTS = 100
+MARK_SOLD_RETRY_DELAY_S = 0.5
+
+logger = logging.getLogger("booking_svc.routes")
 
 
 @dataclass
@@ -88,6 +93,27 @@ def is_seat_conflict(exc: IntegrityError) -> bool:
     if name is not None:
         return name == SEAT_UNIQUE_CONSTRAINT
     return SEAT_UNIQUE_CONSTRAINT in str(original)
+
+
+async def mark_sold_with_retries(
+    holds: HoldStore, event_id: int, seats: list[str], attempts: int = 3
+) -> bool:
+    """Runs after the response when mark_sold failed in the request. Best effort: if every
+    attempt fails, the next purchase attempt on these seats hits the database constraint and
+    re-syncs Redis (see the IntegrityError branch of purchase)."""
+    for attempt in range(1, attempts + 1):
+        await asyncio.sleep(MARK_SOLD_RETRY_DELAY_S * 2 ** (attempt - 1))
+        try:
+            await holds.mark_sold(event_id, seats)
+            return True
+        except RedisError:
+            logger.warning(
+                "mark_sold retry failed",
+                exc_info=True,
+                extra={"event_id": event_id, "attempt": attempt},
+            )
+    logger.error("sold cache not updated after purchase", extra={"event_id": event_id})
+    return False
 
 
 async def _sold_seats(
@@ -240,8 +266,19 @@ async def purchase(
             await state.holds.mark_sold(event.id, taken)
         raise _error(status.HTTP_409_CONFLICT, "SEATS_ALREADY_SOLD", taken) from exc
 
-    # 4. Only after commit: seats leave the hold structures and join the sold cache.
-    await state.holds.mark_sold(event.id, body.seats)
+    # 4. Only after commit: seats leave the hold structures and join the sold cache. The
+    #    booking is final from here on, so a Redis error must not fail the purchase (or skip
+    #    step 5): it is retried after the response. Until Redis catches up the hold still
+    #    reserves the seats, and the database constraint rejects any later sale.
+    try:
+        await state.holds.mark_sold(event.id, body.seats)
+    except RedisError:
+        logger.warning(
+            "mark_sold failed after commit; retrying in the background",
+            exc_info=True,
+            extra={"booking_id": str(booking.id), "event_id": event.id},
+        )
+        background.add_task(mark_sold_with_retries, state.holds, event.id, body.seats)
 
     # 5. Ticket generation is asynchronous; publishing must never fail the purchase.
     background.add_task(
