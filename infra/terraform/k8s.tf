@@ -59,6 +59,20 @@ resource "local_sensitive_file" "k8s_secrets" {
   EOT
 }
 
+# JSON patch applied to every HPA (experiment E2: 50 / 70 / 90 %). One copy per overlay:
+# kustomize only reads files inside an overlay's own directory.
+resource "local_file" "k8s_hpa_target" {
+  for_each = toset(["gke", "gke-monolith"])
+
+  filename        = "${path.module}/../k8s/overlays/${each.key}/generated/hpa-target.yaml"
+  file_permission = "0644"
+  content         = <<-EOT
+    - op: replace
+      path: /spec/metrics/0/resource/target/averageUtilization
+      value: ${var.hpa_cpu_target}
+  EOT
+}
+
 resource "local_sensitive_file" "jwt_private" {
   filename        = "${local.k8s_generated}/jwt_private.pem"
   file_permission = "0600"

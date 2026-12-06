@@ -1,0 +1,42 @@
+# Experiment E7: the same code as ONE Deployment (services/monolith) instead of three.
+# make deploy MONOLITH=1 applies this; Terraform's var.monolith=true points the gateway at it.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: flashtix
+resources:
+  - ../gke
+  - monolith.yaml
+patches:
+  - path: generated/hpa-target.yaml # rendered by Terraform, like ../gke/generated/
+    target: {kind: HorizontalPodAutoscaler, name: monolith}
+  # The three services' Services stay (harmless without pods); their pods and HPAs go.
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: auth-service}
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: catalog-service}
+  - patch: |-
+      $patch: delete
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: {name: booking-service}
+  - patch: |-
+      $patch: delete
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata: {name: auth-service}
+  - patch: |-
+      $patch: delete
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata: {name: catalog-service}
+  - patch: |-
+      $patch: delete
+      apiVersion: autoscaling/v2
+      kind: HorizontalPodAutoscaler
+      metadata: {name: booking-service}
