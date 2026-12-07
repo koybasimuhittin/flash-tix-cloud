@@ -2,7 +2,7 @@
 
 From 2026-12-06 the experiments (step 10) are run by the teammate. Everything else exists and is tested: infrastructure, deploy, load-test harness, charts. This page goes from "no access yet" to "results committed". Background: [`HANDOFF.md`](HANDOFF.md) (state, rules, gotchas) and [`../loadtest/README.md`](../loadtest/README.md) (how the harness works).
 
-**State on 2026-12-07: every experiment has run.** The results are in `loadtest/results/` (#33, #40, #41) and summarized in [section 5](#5-results). The commands below are what was run, so any experiment can be repeated.
+**State on 2026-12-07: every experiment has run.** The results are in `loadtest/results/` (#33, #40, #41, #44) and summarized in [section 5](#5-results). The commands below are what was run, so any experiment can be repeated.
 
 **Only one person drives the cloud at a time.** The Terraform state and the stack are shared. If two people run `cloud-up`/`cloud-down` or `experiment-config` at once, Terraform's state lock stops one of them, and the stack ends up in a state neither expects. From now on, the teammate drives the cloud.
 
@@ -122,7 +122,9 @@ make loadtest exp=E3 label=warm-run2 SHAPE=flash USERS=1000 DURATION=300
 make experiment-config                                # back to min 1 node
 ```
 
-Look at: failures and p95 in the first ~2 min after T0, and `cluster,pods,pending` and `cluster,nodes,count` in `metrics.csv`. How long do new pods wait for a node? Check `start_nodes` in each run's `config.json` (cold must be 1, warm 2). In the recorded runs only `cold-run1` started on 1 node: `cold-run2` started on 2 because the node pool had not shrunk yet, and `warm-run2` on 6.
+Look at: failures and p95 in the first ~2 min after T0, and `cluster,pods,pending` and `cluster,nodes,count` in `metrics.csv`. How long do new pods wait for a node? Check `start_nodes` in each run's `config.json` (cold must be 1, warm 2).
+
+In the first round only `cold-run1` started where it should: `cold-run2` started on 2 nodes because the node pool had not shrunk yet, `warm-run2` on 6, and `warm-run1` ran without the pool pinned. The second round (#44: `cold-run3`, `warm-run3`, `warm-run4`) pinned the node count instead of waiting for the autoscaler: after the HPAs were back at their minimum, resize the node pool to exactly 1 (cold) or 2 (warm, with `gke_min_nodes=2`), and start the run only when no pod is Pending.
 
 **E4: catalog cache** (200 users; the cache-on runs are E2's `t70` runs at 200 users):
 
@@ -164,7 +166,7 @@ Each `make experiment-config` adds ~3 min, and each session ~10 min to start and
 
 ## 5. Results
 
-The runs started between 2026-12-06 14:28 and 2026-12-07 05:04 (Istanbul time, from the folder names); E1 `run1`/`run2` on 2 nodes, everything else on the 16-vCPU sizing (up to 6 nodes). Figures are computed from each run's files. p95 is the whole-run value from the `Aggregated` row of `locust_stats.csv`, unless a step or an endpoint is named. Pod-seconds are the sum of `hpa,*,current_replicas` over time in `metrics.csv`. Lines marked *reading* are interpretation, not measurement. Every run's `oversell.txt` says no seat was sold twice.
+The runs started between 2026-12-06 14:28 and 2026-12-07 12:14 (Istanbul time, from the folder names); E1 `run1`/`run2` on 2 nodes, everything else on the 16-vCPU sizing (up to 6 nodes). Figures are computed from each run's files. p95 is the whole-run value from the `Aggregated` row of `locust_stats.csv`, unless a step or an endpoint is named. Pod-seconds are the sum of `hpa,*,current_replicas` over time in `metrics.csv`. Lines marked *reading* are interpretation, not measurement. Every run's `oversell.txt` says no seat was sold twice.
 
 | Exp. | Runs | Result | Source |
 |---|---|---|---|
@@ -175,19 +177,20 @@ The runs started between 2026-12-06 14:28 and 2026-12-07 05:04 (Istanbul time, f
 | E2, 200 users | `t50/t70/t90-run1/run2` | booking at its cap of 8 pods for every target. Pod-seconds 11,118 / 10,684, 9,149 / 9,125, 7,969 / 7,564; p95 0.64–0.90 s with no order by target | `locust_stats.csv`, `metrics.csv` |
 | E7 | `monolith-run2`/`run3` vs. E2 `t70` at 200 | p95: monolith 0.54 / 0.46 s, microservices 0.62 / 0.82 s. CPU used (avg): 3.3 vs. 3.9 cores. p95 of `/api/events?city`: 330 / 260 ms vs. 37 / 45 ms. CPU requested over time: ≈ 2,900 vs. ≈ 3,100 core-seconds | `locust_stats.csv`; `metrics.csv` (`deploy,*,cpu_millicores`; replicas × the requests in `config.json`) |
 | E4 | `nocache-run1`/`run2` vs. E2 `t70` at 200 | p95 of `/api/events?city`: 84 / 89 ms (cache on: 37 / 45 ms). catalog CPU avg 228m, up to 3 pods (on: ≈ 100m, 1 pod). data-vm CPU avg 38 / 41 % (on: 16 / 17 %). p95 overall 0.87 / 1.4 s; 0 and 55 failures | `locust_stats.csv`, `metrics.csv`, `monitoring.csv` (`data_vm_cpu`) |
-| E3 | `cold-run1`/`run2`, `warm-run1`/`run2` | failures in the first 120 s after T0: 13.5 % (1 node at T0), 1.0 % and 10.5 % (2 nodes), 3.9 % (6 nodes). 3 nodes reached after 154, 97 and 96 s. Ticket median 5.3, 4.5, 6.7, 1.7 s. In the runs with many failures most are 504s from the gateway | `locust_stats_history.csv`, `metrics.csv` (`cluster,nodes,count`), `e2e_*.csv`, `locust_failures.csv` |
+| E3 | `cold-run1`/`run3` (1 node at T0), `warm-run3`/`run4` (2 nodes) | failures in the first 120 s after T0: 13.5 % / 17.5 % on 1 node, 0.8 % / 0.9 % on 2. 3 nodes reached after 154 / 139 s and 97 / 115 s. Ticket median 5.3 / 6.2 s vs. 4.0 / 4.2 s. Starting on 1 node, most failures are 504s from the gateway (3,330 and 5,900) | `locust_stats_history.csv`, `metrics.csv` (`cluster,nodes,count`), `e2e_*.csv`, `locust_failures.csv` |
 | E8 | `noprobes-run1`/`run2` vs. E6 `max5` | 502 responses: 999 / 457 without probes, 130 / 22 with them. Failure rate 1.43 / 0.74 % vs. 1.77 / 0.24 % | `locust_failures.csv`, `locust_stats.csv` |
 
 *Readings:*
 - **E2:** 70 % is the balance point. 50 % costs about 42 % more pod-seconds than 70 % with no better p95. 90 % saves about 21 % and its p95 is about 50 % higher.
 - **E7:** at this scale the monolith is slightly faster overall and uses ≈ 15 % less CPU. The light catalog reads are 6–9 times slower in it, because they share a process with bcrypt and purchases.
 - **E4:** without the cache, catalog reads go to Postgres: the event list is about twice as slow and data-vm CPU rises 2.4 times, but data-vm is still not the bottleneck.
-- **E3:** starting on 1 node is the worst case. The two runs that started on 2 nodes differ too much (1.0 % vs. 10.5 %) to separate 1 node from 2.
+- **E3:** a second node that is ready at T0 cuts the failures of the first two minutes 15–22 times. The third node takes 97–154 s either way; what differs is whether two nodes can carry the load meanwhile. The cost is one extra e2-standard-2 node for the minutes before the sale.
 - **E8:** removing the probes shows up in the 502 count, not in the total failure rate. All four runs started on 6 nodes, so most pods were ready before the load; a cold start was not tested.
 
 Runs kept in the folders but left out of the comparisons:
 - E6 `max1-run1` and `max20-run2` started on 1 node (`start_nodes` in `config.json`).
 - E6 `max20-run1`: `end_epoch` in `config.json` is about two hours after `start_epoch`, but its request count is in line with the other 300 s runs.
+- E3 `cold-run2`, `warm-run1` and `warm-run2` (first round): the node count at T0 was not pinned, see the E3 section above.
 - E3 `cold-run1`: `check_oversell.py` stopped on a connection reset during its second check; the first check (no seat sold twice) passed.
 
 ## 6. Charts and committing results
