@@ -561,7 +561,6 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 <ul class="pts-s">
 <li>Trial credit: <b>$300</b></li>
 <li>Our own ceiling: <b>$120</b></li>
-<li>Planned total: about <b>$51–56</b> (estimate)</li>
 </ul>
 </div>
 <div class="col">
@@ -573,9 +572,9 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 </ul>
 </div>
 </div>
-<p class="small mt56">Planned total and hourly rates are estimates from docs/HANDOFF.md, not billing data.</p>
+<p class="small mt56">Hourly rates are estimates from docs/HANDOFF.md, not billing data.</p>
 <p class="say">The biggest saving is not running at all: the stack is down between sessions, so we pay only for the hours we test.</p>
-<aside>Proje 300 dolarlık deneme kredisinin içinde kalmak zorunda. Hesabı daha fazla vCPU için tam hesaba çevirdik; bu yüzden krediyi aşan ya da kredi bittikten sonraki her harcama karta yansıyor. Kendimize 120 dolarlık daha düşük bir tavan koyduk; bu yüzde 40 uyarısına denk geliyor. Geliştirme, yük testleri ve demo için planlanan toplam yaklaşık 51 ile 56 dolar; bu liste fiyatlarından bir tahmin. Maliyeti üç şey düşük tutuyor. Birincisi, budget alert'leri diğer tüm kaynaklardan önce oluşturuldu. İkincisi, stack oturumlar arasında kapalı: tek bir komut VM'i durduruyor, node'ları sıfıra indiriyor ve load balancer'ı kaldırıyor; geriye yalnızca diskler ve saklanan dosyalar kalıyor. Açıkken boşta saati yaklaşık 0,18 dolar, yük testinin tepesinde altı node ve Locust VM ile yaklaşık 0,55 dolar; ikisi de liste fiyatından tahmin. Üçüncüsü, boştaki tasarım bilerek küçük: tek node, zonal cluster, e2 makineler, Locust için Spot VM, servis başına değil tek bir L4 load balancer, Postgres ve Redis tek VM'de.</aside>
+<aside>Proje 300 dolarlık deneme kredisinin içinde kalmak zorunda. Hesabı daha fazla vCPU için tam hesaba çevirdik; bu yüzden krediyi aşan ya da kredi bittikten sonraki her harcama karta yansıyor. Kendimize 120 dolarlık daha düşük bir tavan koyduk; bu yüzde 40 uyarısına denk geliyor. Maliyeti üç şey düşük tutuyor. Birincisi, budget alert'leri diğer tüm kaynaklardan önce oluşturuldu. İkincisi, stack oturumlar arasında kapalı: tek bir komut VM'i durduruyor, node'ları sıfıra indiriyor ve load balancer'ı kaldırıyor; geriye yalnızca diskler ve saklanan dosyalar kalıyor. Açıkken boşta saati yaklaşık 0,18 dolar, yük testinin tepesinde altı node ve Locust VM ile yaklaşık 0,55 dolar; ikisi de liste fiyatından tahmin. Üçüncüsü, boştaki tasarım bilerek küçük: tek node, zonal cluster, e2 makineler, Locust için Spot VM, servis başına değil tek bir L4 load balancer, Postgres ve Redis tek VM'de.</aside>
 </section>
 <section data-n="21" id="close" class="cover">
 <div class="cover-wrap">
