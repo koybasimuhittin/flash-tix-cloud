@@ -1,0 +1,6 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/login,CatchResponseError('login 500'),166,2026-12-07T09:01:55Z,2026-12-07T09:02:19Z
+POST,/api/auth/login,LocustBadStatusCode(code=500),1,2026-12-07T09:02:19Z,2026-12-07T09:02:19Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),7,2026-12-07T09:01:54Z,2026-12-07T09:03:09Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),17,2026-12-07T09:02:01Z,2026-12-07T09:02:19Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),6,2026-12-07T09:01:54Z,2026-12-07T09:03:08Z

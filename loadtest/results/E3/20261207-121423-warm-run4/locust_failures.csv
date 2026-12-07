@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/register,"RetriesExceeded('http://34.170.235.76/api/auth/register', 0, original=timed out)",33,2026-12-07T09:17:27Z,2026-12-07T09:17:35Z
+POST,/api/auth/login,CatchResponseError('login 504'),1,2026-12-07T09:17:29Z,2026-12-07T09:17:29Z
+POST,/api/auth/login,CatchResponseError('login 500'),133,2026-12-07T09:17:04Z,2026-12-07T09:17:27Z
+POST,/api/auth/register,HTTPConnectionClosed('connection closed.'),1,2026-12-07T09:20:29Z,2026-12-07T09:20:29Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),1,2026-12-07T09:16:50Z,2026-12-07T09:16:50Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),8,2026-12-07T09:16:44Z,2026-12-07T09:16:50Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),1,2026-12-07T09:18:06Z,2026-12-07T09:18:06Z
+POST,/api/auth/login,CatchResponseError('login 0'),45,2026-12-07T09:17:27Z,2026-12-07T09:17:31Z
