@@ -1,6 +1,6 @@
 # Handoff: continuing FlashTix on Google Cloud
 
-Last updated **2026-12-06**. Read this file first when you continue the work on another machine, whether you are a person or an AI agent. **Running the experiments (step 10) is handed to the teammate: start with [`experiments-guide.md`](experiments-guide.md).** The detailed step plan and the course notes live in the private repo **`koybasimuhittin/flash-tix-course`** (`PROJECT-STATUS.md`, `project-docs/`).
+Last updated **2026-12-07**. Read this file first when you continue the work on another machine, whether you are a person or an AI agent. **All experiments (step 10) have run; their results are in [`experiments-guide.md`](experiments-guide.md#5-results).** What is left is step 11. The detailed step plan and the course notes live in the private repo **`koybasimuhittin/flash-tix-course`** (`PROJECT-STATUS.md`, `project-docs/`).
 
 ## 1. Where everything is
 
@@ -29,10 +29,10 @@ Last updated **2026-12-06**. Read this file first when you continue the work on 
 | 5: Pub/Sub topic + push subscription + DLQ + `ticket-pdf` function | done 2026-12-06. `make cloud-smoke` passes in full: the PDF arrives through Pub/Sub → function → GCS, and the 20-buyer race leaves exactly 1 winner. `make cloud-oversell` is clean. |
 | 6: `daily-report` function (Direct VPC egress) + Cloud Scheduler | done 2026-12-06 (PR #13). A manual Scheduler run wrote `reports/2026-12-05.csv`. |
 | 7: `make cloud-up` / `cloud-down` / `cloud-status` | done 2026-12-06; the full down → up → smoke → down cycle was tested |
-| 8: README cloud section + runbook | partly (`docs/cloud-runbook.md`) |
+| 8: README cloud section + runbook | done: README "Run it on Google Cloud" (PR #30) and `docs/cloud-runbook.md` |
 | 9: Locust code (`loadtest/`), Spot Locust VM, `make loadtest` | done 2026-12-06. A 60-user trial run worked end to end (0 failures, ticket PDF ≈ 1.1 s after purchase). See `loadtest/README.md`. |
-| 10: experiments E1, E6, E2, E7 (must); E3, E8 (should) | **handed to the teammate (2026-12-06)**: [`experiments-guide.md`](experiments-guide.md). E1 done on 2026-12-06 (`loadtest/results/E1/`): knee ≈ 200 users; first bottleneck booking CPU + the 2-node cap. E3, E4 and E8 were added on 2026-12-06. Knobs: `make experiment-config VARS=…` (`hpa_cpu_target`, `ticket_fn_max_instances`, `monolith`, `gke_min_nodes`, `catalog_cache_enabled`, `readiness_probes`). |
-| 11: report, ≤2-min video, presentation | todo (the user writes the text; the agent makes charts/diagrams and checks numbers) |
+| 10: experiments E1, E6, E2, E7 (must); E3, E4, E8 (should) | **done 2026-12-06/07**, every configuration at least twice (PRs #33, #40, #41; `loadtest/results/`). E1 on 2 nodes: knee ≈ 200 users; on 6 nodes p95 stays under 1 s up to 300–400 users. Results and readings: [`experiments-guide.md` §5](experiments-guide.md#5-results). Knobs: `make experiment-config VARS=…` (`hpa_cpu_target`, `ticket_fn_max_instances`, `monolith`, `gke_min_nodes`, `catalog_cache_enabled`, `readiness_probes`). |
+| 11: report, ≤2-min video, presentation | presentation in `docs/presentation/` with every experiment's results (PRs #39, #40); the actual spend is still missing. Report and video todo (the user writes the text; the agent makes charts/diagrams and checks numbers) |
 
 ## 3. Continue on a new laptop
 
@@ -62,7 +62,7 @@ Everything secret is reproducible from Terraform state. Nothing secret is in git
 - Rates (estimates from list prices): up and idle ≈ **$0.18/h** (1 node + e2-standard-2 VM + LB + NAT), load test at peak ≈ **$0.55/h** (6 nodes + the Locust VM). Total plan ≈ $51–56, ceiling $120. **Never spend more than the trial credit:** the account is a full one now, so anything beyond the credit, or after it expires, goes to the card.
 - **Never leave it running.** Start a session with `make cloud-up` (prints the new URL) and end it with `make cloud-down`. That command ends with `make cloud-status`; expect `data-vm TERMINATED` and no forwarding rules. Details: `docs/cloud-runbook.md` §4.
 - **The stack is DOWN between sessions.** A plain `make tf-apply` brings it up (`stack_up` defaults to true), so run `make cloud-down` afterwards.
-- Peak is **16 vCPUs**: GKE max 6 × e2-standard-2 + data-vm 2 + one Locust VM 2 (`E2_CPUS` quota: 24). Sizing and its reasons: `docs/cloud-runbook.md` §2. Until 2026-12-06 the Free Trial capped the stack at 8 vCPUs (2 nodes); E1 in `loadtest/results/E1/` was measured on that layout.
+- Peak is **16 vCPUs**: GKE max 6 × e2-standard-2 + data-vm 2 + one Locust VM 2 (`E2_CPUS` quota: 24). Sizing and its reasons: `docs/cloud-runbook.md` §2. Until 2026-12-06 the Free Trial capped the stack at 8 vCPUs (2 nodes); E1 `run1` and `run2` were measured on that layout, every later run on the 16-vCPU one.
 
 ## 5. Working rules (agreed with the user)
 
