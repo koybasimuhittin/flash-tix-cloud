@@ -1,0 +1,18 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/register,LocustBadStatusCode(code=504),14,2026-12-07T00:25:52Z,2026-12-07T00:27:19Z
+GET,/api/events/{id},LocustBadStatusCode(code=504),286,2026-12-07T00:25:50Z,2026-12-07T00:25:59Z
+POST,/api/booking/holds,CatchResponseError('hold 504'),23,2026-12-07T00:26:23Z,2026-12-07T00:29:17Z
+POST,/api/auth/login,CatchResponseError('login 500'),176,2026-12-07T00:25:54Z,2026-12-07T00:26:24Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=502),40,2026-12-07T00:26:20Z,2026-12-07T00:27:28Z
+POST,/api/auth/register,"RetriesExceeded('http://136.80.194.179/api/auth/register', 0, original=timed out)",15,2026-12-07T00:26:22Z,2026-12-07T00:26:24Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),23,2026-12-07T00:25:45Z,2026-12-07T00:27:18Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=504),2505,2026-12-07T00:26:22Z,2026-12-07T00:28:57Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),5,2026-12-07T00:25:37Z,2026-12-07T00:27:17Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),36,2026-12-07T00:25:49Z,2026-12-07T00:27:11Z
+POST,/api/booking/purchase,CatchResponseError('purchase 504'),20,2026-12-07T00:26:23Z,2026-12-07T00:28:45Z
+GET,/api/events?city,LocustBadStatusCode(code=504),456,2026-12-07T00:25:49Z,2026-12-07T00:26:44Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),7,2026-12-07T00:26:11Z,2026-12-07T00:26:20Z
+GET,/api/events/{id},LocustBadStatusCode(code=502),2,2026-12-07T00:25:53Z,2026-12-07T00:25:54Z
+GET,/api/events?city,LocustBadStatusCode(code=502),14,2026-12-07T00:25:47Z,2026-12-07T00:25:57Z
+POST,/api/auth/login,CatchResponseError('login 0'),30,2026-12-07T00:26:21Z,2026-12-07T00:26:22Z
+POST,/api/auth/login,LocustBadStatusCode(code=504),26,2026-12-07T00:25:51Z,2026-12-07T00:26:27Z

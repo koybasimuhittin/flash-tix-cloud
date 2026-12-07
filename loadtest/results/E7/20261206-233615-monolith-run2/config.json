@@ -1,0 +1,220 @@
+{
+  "experiment": "E7",
+  "label": "monolith-run2",
+  "event_id": 36,
+  "start_epoch": 1796589398,
+  "end_epoch": 1796590037,
+  "t0_epoch": 0,
+  "git_sha": "39154570339f163d576559e4630dccb13dbc192d",
+  "knobs": {
+    "FLASHTIX_EVENT_ID": "36",
+    "FLASHTIX_SHAPE": "steady",
+    "FLASHTIX_USER_COUNT": "2000",
+    "FLASHTIX_T0_EPOCH": "0",
+    "FLASHTIX_USERS": "200",
+    "FLASHTIX_DURATION": "600"
+  },
+  "seats": 20000,
+  "start_nodes": 4,
+  "app_config": {
+    "BOOKING_RATE_BURST": "10",
+    "BOOKING_RATE_LIMIT": "5r/s",
+    "BOOTSTRAP_ORGANIZER_EMAIL": "organizer@example.com",
+    "BOOTSTRAP_ORGANIZER_NAME": "Demo Organizer",
+    "CATALOG_CACHE_ENABLED": "true",
+    "CATALOG_CACHE_TTL_SECONDS": "30",
+    "CATALOG_URL": "http://catalog-service:8000",
+    "EVENT_BACKEND": "pubsub",
+    "GATEWAY_ACCESS_LOG": "/dev/stdout",
+    "GATEWAY_AUTH_UPSTREAM": "monolith.flashtix.svc.cluster.local:8000",
+    "GATEWAY_BOOKING_UPSTREAM": "monolith.flashtix.svc.cluster.local:8000",
+    "GATEWAY_CATALOG_UPSTREAM": "monolith.flashtix.svc.cluster.local:8000",
+    "GATEWAY_FRONTEND_UPSTREAM": "frontend.flashtix.svc.cluster.local:80",
+    "GATEWAY_RESOLVER": "10.30.0.10",
+    "GCS_BUCKET": "flashtix-cmpe48a-files",
+    "HOLD_TTL_SECONDS": "600",
+    "JWT_PRIVATE_KEY_PATH": "/secrets/jwt_private.pem",
+    "JWT_PUBLIC_KEY_PATH": "/secrets/jwt_public.pem",
+    "LOG_LEVEL": "INFO",
+    "MAX_SEATS_PER_BOOKING": "6",
+    "MOCK_PAYMENT_LATENCY_MS": "0",
+    "PUBSUB_TOPIC": "projects/flashtix-cmpe48a/topics/booking-confirmed",
+    "STORAGE_BACKEND": "gcs"
+  },
+  "mode": "monolith",
+  "hpa": {
+    "gateway": {
+      "behavior": {
+        "scaleDown": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 300
+        },
+        "scaleUp": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            },
+            {
+              "periodSeconds": 15,
+              "type": "Pods",
+              "value": 4
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 0
+        }
+      },
+      "maxReplicas": 4,
+      "metrics": [
+        {
+          "resource": {
+            "name": "cpu",
+            "target": {
+              "averageUtilization": 70,
+              "type": "Utilization"
+            }
+          },
+          "type": "Resource"
+        }
+      ],
+      "minReplicas": 1,
+      "scaleTargetRef": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "gateway"
+      }
+    },
+    "monolith": {
+      "behavior": {
+        "scaleDown": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 300
+        },
+        "scaleUp": {
+          "policies": [
+            {
+              "periodSeconds": 15,
+              "type": "Percent",
+              "value": 100
+            },
+            {
+              "periodSeconds": 15,
+              "type": "Pods",
+              "value": 4
+            }
+          ],
+          "selectPolicy": "Max",
+          "stabilizationWindowSeconds": 0
+        }
+      },
+      "maxReplicas": 6,
+      "metrics": [
+        {
+          "resource": {
+            "name": "cpu",
+            "target": {
+              "averageUtilization": 70,
+              "type": "Utilization"
+            }
+          },
+          "type": "Resource"
+        }
+      ],
+      "minReplicas": 1,
+      "scaleTargetRef": {
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
+        "name": "monolith"
+      }
+    }
+  },
+  "deployments": {
+    "frontend": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/frontend:3915457",
+      "resources": {
+        "limits": {
+          "cpu": "200m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "25m",
+          "memory": "32Mi"
+        }
+      },
+      "probes": [
+        "livenessProbe",
+        "readinessProbe"
+      ]
+    },
+    "gateway": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/gateway:3915457",
+      "resources": {
+        "limits": {
+          "cpu": "500m",
+          "memory": "128Mi"
+        },
+        "requests": {
+          "cpu": "50m",
+          "memory": "32Mi"
+        }
+      },
+      "probes": [
+        "livenessProbe",
+        "readinessProbe",
+        "startupProbe"
+      ]
+    },
+    "monolith": {
+      "image": "us-central1-docker.pkg.dev/flashtix-cmpe48a/flashtix/monolith:3915457",
+      "resources": {
+        "limits": {
+          "cpu": "2",
+          "memory": "1Gi"
+        },
+        "requests": {
+          "cpu": "1",
+          "memory": "384Mi"
+        }
+      },
+      "probes": [
+        "livenessProbe",
+        "readinessProbe",
+        "startupProbe"
+      ]
+    }
+  },
+  "ticket_fn": {
+    "availableCpu": "0.3333",
+    "availableMemory": "512Mi",
+    "maxInstanceCount": 5,
+    "maxInstanceRequestConcurrency": 1
+  },
+  "node_pool": {
+    "autoscaling": {
+      "enabled": true,
+      "locationPolicy": "BALANCED",
+      "maxNodeCount": 6,
+      "minNodeCount": 1
+    },
+    "config": {
+      "machineType": "e2-standard-2"
+    }
+  },
+  "data_vm": "e2-standard-2"
+}

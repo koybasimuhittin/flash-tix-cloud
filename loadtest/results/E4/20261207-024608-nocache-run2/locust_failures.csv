@@ -1,0 +1,5 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/events/{id},LocustBadStatusCode(code=504),22,2026-12-06T23:54:30Z,2026-12-06T23:56:07Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),2,2026-12-06T23:56:17Z,2026-12-06T23:56:17Z
+GET,/api/events?city,LocustBadStatusCode(code=504),23,2026-12-06T23:54:30Z,2026-12-06T23:56:07Z
+GET,/api/events?city,LocustBadStatusCode(code=502),8,2026-12-06T23:54:27Z,2026-12-06T23:54:27Z

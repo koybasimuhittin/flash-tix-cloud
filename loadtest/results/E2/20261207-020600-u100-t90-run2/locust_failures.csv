@@ -1,0 +1,13 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/booking/events/{id}/availability,"ConnectionRefusedError(111, 'Connection refused')",8,2026-12-06T23:17:05Z,2026-12-06T23:17:05Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events?city=İstanbul', 0, original=timed out)",3,2026-12-06T23:18:06Z,2026-12-06T23:18:06Z
+POST,/api/auth/register,HTTPConnectionClosed('connection closed.'),2,2026-12-06T23:18:19Z,2026-12-06T23:18:22Z
+GET,/api/events/{id},"RetriesExceeded('http://136.80.194.179/api/events/44', 0, original=timed out)",7,2026-12-06T23:18:05Z,2026-12-06T23:18:08Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events?city=Ankara', 0, original=timed out)",3,2026-12-06T23:18:06Z,2026-12-06T23:18:08Z
+POST,/api/booking/holds,CatchResponseError('hold 0'),1,2026-12-06T23:17:05Z,2026-12-06T23:17:05Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events?city=İzmir', 0, original=timed out)",1,2026-12-06T23:18:06Z,2026-12-06T23:18:06Z
+GET,/api/events?city,"ConnectionRefusedError(111, 'Connection refused')",5,2026-12-06T23:17:05Z,2026-12-06T23:17:05Z
+GET,/api/events?city,"RetriesExceeded('http://136.80.194.179/api/events', 0, original=timed out)",4,2026-12-06T23:18:05Z,2026-12-06T23:18:09Z
+GET,/api/booking/events/{id}/availability,"RetriesExceeded('http://136.80.194.179/api/booking/events/44/availability', 0, original=timed out)",44,2026-12-06T23:18:05Z,2026-12-06T23:18:09Z
+GET,/api/events/{id},"ConnectionRefusedError(111, 'Connection refused')",3,2026-12-06T23:17:05Z,2026-12-06T23:17:05Z
+POST,/api/auth/register,"ConnectionRefusedError(111, 'Connection refused')",2,2026-12-06T23:17:05Z,2026-12-06T23:17:05Z

@@ -1,0 +1,59 @@
+ts,series,labels,value
+2026-12-07T02:14:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.05673901563354775
+2026-12-07T02:13:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.10334191259423732
+2026-12-07T02:12:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.12993882288399922
+2026-12-07T02:11:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.1556717961955807
+2026-12-07T02:10:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.2997896948171956
+2026-12-07T02:09:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.1801928438653173
+2026-12-07T02:08:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.02346486548564523
+2026-12-07T02:07:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.012144970190214129
+2026-12-07T02:06:00Z,data_vm_cpu,"{""instance_name"": ""data-vm""}",0.01156312493782631
+2026-12-07T02:14:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.03840123100700339
+2026-12-07T02:13:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.09777621350688151
+2026-12-07T02:12:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.12251937236671513
+2026-12-07T02:11:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.12253447641509183
+2026-12-07T02:10:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.11108910311490566
+2026-12-07T02:09:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.07544928729231894
+2026-12-07T02:08:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.029693107342427538
+2026-12-07T02:07:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.012111490794291057
+2026-12-07T02:06:00Z,locust_vm_cpu,"{""instance_name"": ""locust""}",0.00879536292947023
+2026-12-07T02:15:00Z,pubsub_backlog,{},0
+2026-12-07T02:14:00Z,pubsub_backlog,{},0
+2026-12-07T02:13:00Z,pubsub_backlog,{},0
+2026-12-07T02:12:00Z,pubsub_backlog,{},0
+2026-12-07T02:11:00Z,pubsub_backlog,{},6
+2026-12-07T02:10:00Z,pubsub_backlog,{},0
+2026-12-07T02:09:00Z,pubsub_backlog,{},0
+2026-12-07T02:08:00Z,pubsub_backlog,{},0
+2026-12-07T02:07:00Z,pubsub_backlog,{},0
+2026-12-07T02:06:00Z,pubsub_backlog,{},0
+2026-12-07T02:15:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:14:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:13:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:12:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:11:00Z,pubsub_oldest_age_s,{},1
+2026-12-07T02:10:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:09:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:08:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:07:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:06:00Z,pubsub_oldest_age_s,{},0
+2026-12-07T02:15:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-07T02:14:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-07T02:13:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-07T02:12:00Z,ticket_fn_instances,"{""state"": ""active""}",2
+2026-12-07T02:11:00Z,ticket_fn_instances,"{""state"": ""active""}",5
+2026-12-07T02:10:00Z,ticket_fn_instances,"{""state"": ""active""}",5
+2026-12-07T02:09:00Z,ticket_fn_instances,"{""state"": ""active""}",2
+2026-12-07T02:08:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-07T02:07:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-07T02:06:00Z,ticket_fn_instances,"{""state"": ""active""}",0
+2026-12-07T02:15:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-07T02:14:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-07T02:13:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-07T02:12:00Z,ticket_fn_instances,"{""state"": ""idle""}",3
+2026-12-07T02:11:00Z,ticket_fn_instances,"{""state"": ""idle""}",0
+2026-12-07T02:10:00Z,ticket_fn_instances,"{""state"": ""idle""}",0
+2026-12-07T02:09:00Z,ticket_fn_instances,"{""state"": ""idle""}",3
+2026-12-07T02:08:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-07T02:07:00Z,ticket_fn_instances,"{""state"": ""idle""}",5
+2026-12-07T02:06:00Z,ticket_fn_instances,"{""state"": ""idle""}",5

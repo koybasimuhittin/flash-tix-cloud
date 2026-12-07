@@ -1,0 +1,15 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/login,CatchResponseError('login 504'),2,2026-12-06T21:01:38Z,2026-12-06T21:01:44Z
+POST,/api/auth/login,CatchResponseError('login 500'),57,2026-12-06T21:01:09Z,2026-12-06T21:01:33Z
+POST,/api/booking/holds,CatchResponseError('hold 502'),10,2026-12-06T21:01:11Z,2026-12-06T21:01:13Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=502),179,2026-12-06T21:01:10Z,2026-12-06T21:01:13Z
+POST,/api/booking/purchase,CatchResponseError('purchase 502'),6,2026-12-06T21:01:11Z,2026-12-06T21:01:13Z
+POST,/api/auth/register,"RetriesExceeded('http://136.80.194.179/api/auth/register', 0, original=timed out)",10,2026-12-06T21:01:44Z,2026-12-06T21:02:15Z
+POST,/api/auth/login,"RetriesExceeded('http://136.80.194.179/api/auth/login', 0, original=timed out)",3,2026-12-06T21:01:59Z,2026-12-06T21:02:16Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),1,2026-12-06T21:02:13Z,2026-12-06T21:02:13Z
+POST,/api/auth/login,LocustBadStatusCode(code=500),4,2026-12-06T21:01:30Z,2026-12-06T21:01:44Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),1,2026-12-06T21:01:03Z,2026-12-06T21:01:03Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),11,2026-12-06T21:01:15Z,2026-12-06T21:01:43Z
+GET,/api/events/{id},LocustBadStatusCode(code=502),98,2026-12-06T21:01:40Z,2026-12-06T21:01:45Z
+GET,/api/events?city,LocustBadStatusCode(code=502),162,2026-12-06T21:01:40Z,2026-12-06T21:01:45Z
+POST,/api/auth/login,CatchResponseError('login 0'),87,2026-12-06T21:01:38Z,2026-12-06T21:01:45Z

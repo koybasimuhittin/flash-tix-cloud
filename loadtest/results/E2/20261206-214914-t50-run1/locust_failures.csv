@@ -1,0 +1,4 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/register,HTTPConnectionClosed('connection closed.'),2,2026-12-06T19:00:02Z,2026-12-06T19:00:04Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),7,2026-12-06T18:58:47Z,2026-12-06T18:59:19Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),6,2026-12-06T18:59:10Z,2026-12-06T18:59:19Z
