@@ -1,0 +1,22 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/register,LocustBadStatusCode(code=504),35,2026-12-07T08:46:18Z,2026-12-07T08:47:37Z
+POST,/api/auth/register,"RetriesExceeded('http://34.170.235.76/api/auth/register', 0, original=timed out)",29,2026-12-07T08:46:47Z,2026-12-07T08:46:54Z
+GET,/api/events/{id},LocustBadStatusCode(code=504),681,2026-12-07T08:46:15Z,2026-12-07T08:48:09Z
+POST,/api/booking/holds,CatchResponseError('hold 504'),36,2026-12-07T08:47:01Z,2026-12-07T08:49:04Z
+POST,/api/auth/login,CatchResponseError('login 500'),167,2026-12-07T08:46:20Z,2026-12-07T08:46:54Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=502),81,2026-12-07T08:46:58Z,2026-12-07T08:49:07Z
+POST,/api/booking/purchase,CatchResponseError('purchase 502'),1,2026-12-07T08:46:57Z,2026-12-07T08:46:57Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),43,2026-12-07T08:46:23Z,2026-12-07T08:48:25Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=504),4118,2026-12-07T08:46:59Z,2026-12-07T08:50:32Z
+POST,/api/auth/login,LocustBadStatusCode(code=500),1,2026-12-07T08:46:53Z,2026-12-07T08:46:53Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),23,2026-12-07T08:46:09Z,2026-12-07T08:48:24Z
+POST,/api/booking/purchase,CatchResponseError('purchase 0'),1,2026-12-07T08:48:47Z,2026-12-07T08:48:47Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),62,2026-12-07T08:46:15Z,2026-12-07T08:49:54Z
+POST,/api/booking/purchase,CatchResponseError('purchase 504'),52,2026-12-07T08:46:59Z,2026-12-07T08:49:56Z
+GET,/api/events?city,LocustBadStatusCode(code=504),964,2026-12-07T08:46:15Z,2026-12-07T08:48:40Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),3,2026-12-07T08:46:23Z,2026-12-07T08:46:46Z
+GET,/api/events/{id},LocustBadStatusCode(code=502),12,2026-12-07T08:46:13Z,2026-12-07T08:46:45Z
+GET,/api/events?city,LocustBadStatusCode(code=502),13,2026-12-07T08:46:13Z,2026-12-07T08:46:47Z
+POST,/api/auth/login,CatchResponseError('login 0'),17,2026-12-07T08:46:48Z,2026-12-07T08:46:49Z
+POST,/api/auth/login,LocustBadStatusCode(code=504),14,2026-12-07T08:46:17Z,2026-12-07T08:48:22Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),6,2026-12-07T08:46:15Z,2026-12-07T08:49:50Z
