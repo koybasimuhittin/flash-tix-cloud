@@ -1,0 +1,10 @@
+Count,Message,Traceback,Nodes
+1,'sections',"  File ""/opt/locust/lib/python3.12/site-packages/locust/user/users.py"", line 173, in run
+    self.on_start()
+  File ""/home/akcayyusufkaan_gmail_com/loadtest/locustfile.py"", line 115, in on_start
+    self.seats = Seats(r.json())
+                 ^^^^^^^^^^^^^^^
+  File ""/home/akcayyusufkaan_gmail_com/loadtest/locustfile.py"", line 53, in __init__
+    for s in event[""sections""]
+             ~~~~~^^^^^^^^^^^^
+",locust.us-central1-a.c.flashtix-cmpe48a.internal_f479dc1dc20e47ddb53e504736a0d9c5

@@ -1,0 +1,26 @@
+Count,Message,Traceback,Nodes
+2,Unterminated string starting at: line 1 column 15049 (char 15048),"  File ""/opt/locust/lib/python3.12/site-packages/locust/user/task.py"", line 363, in run
+    self.execute_next_task()
+  File ""/opt/locust/lib/python3.12/site-packages/locust/user/task.py"", line 396, in execute_next_task
+    self.execute_task(self._task_queue.popleft())
+  File ""/opt/locust/lib/python3.12/site-packages/locust/user/task.py"", line 513, in execute_task
+    task(self.user)
+  File ""/home/akcayyusufkaan_gmail_com/loadtest/locustfile.py"", line 122, in buy
+    seats = self._hold()
+            ^^^^^^^^^^^^
+  File ""/home/akcayyusufkaan_gmail_com/loadtest/locustfile.py"", line 146, in _hold
+    body = r.json()
+           ^^^^^^^^
+  File ""/opt/locust/lib/python3.12/site-packages/locust/contrib/fasthttp.py"", line 595, in json
+    return json.loads(self.text)  # type: ignore
+           ^^^^^^^^^^^^^^^^^^^^^
+  File ""/usr/lib/python3.12/json/__init__.py"", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/usr/lib/python3.12/json/decoder.py"", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File ""/usr/lib/python3.12/json/decoder.py"", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+","locust.us-central1-a.c.flashtix-cmpe48a.internal_4b5d77fde2ef4020b3329cc7b65b0768, locust.us-central1-a.c.flashtix-cmpe48a.internal_c9b4ef39b26348908b5fee7fbb6f0841"

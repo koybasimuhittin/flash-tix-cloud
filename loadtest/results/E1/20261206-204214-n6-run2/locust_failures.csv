@@ -1,0 +1,18 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/booking/events/{id}/availability,"ConnectionRefusedError(111, 'Connection refused')",3,2026-12-06T17:53:56Z,2026-12-06T17:53:59Z
+POST,/api/booking/holds,CatchResponseError('hold 504'),27,2026-12-06T17:55:24Z,2026-12-06T17:55:34Z
+POST,/api/booking/holds,CatchResponseError('hold 502'),3,2026-12-06T17:55:22Z,2026-12-06T17:55:23Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=502),36,2026-12-06T17:55:21Z,2026-12-06T17:55:33Z
+POST,/api/booking/purchase,CatchResponseError('purchase 502'),3,2026-12-06T17:55:21Z,2026-12-06T17:55:23Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=500),232,2026-12-06T17:50:21Z,2026-12-06T17:56:02Z
+POST,/api/booking/purchase,CatchResponseError('purchase 500'),14,2026-12-06T17:50:21Z,2026-12-06T17:56:02Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=504),552,2026-12-06T17:55:23Z,2026-12-06T17:55:35Z
+POST,/api/booking/holds,CatchResponseError('hold 0'),5,2026-12-06T17:53:57Z,2026-12-06T17:54:11Z
+POST,/api/booking/purchase,CatchResponseError('purchase 0'),13,2026-12-06T17:53:57Z,2026-12-06T17:55:51Z
+GET,/api/events?city,"ConnectionRefusedError(111, 'Connection refused')",1,2026-12-06T17:53:56Z,2026-12-06T17:53:56Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),291,2026-12-06T17:48:56Z,2026-12-06T17:55:55Z
+POST,/api/booking/purchase,CatchResponseError('purchase 504'),36,2026-12-06T17:55:24Z,2026-12-06T17:55:34Z
+GET,/api/booking/events/{id}/availability,HTTPParseError('Incomplete response.'),17,2026-12-06T17:54:11Z,2026-12-06T17:54:11Z
+POST,/api/booking/holds,CatchResponseError('hold 500'),9,2026-12-06T17:50:21Z,2026-12-06T17:55:46Z
+GET,/api/events/{id},"ConnectionRefusedError(111, 'Connection refused')",5,2026-12-06T17:53:56Z,2026-12-06T17:53:59Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),213,2026-12-06T17:48:56Z,2026-12-06T17:55:52Z

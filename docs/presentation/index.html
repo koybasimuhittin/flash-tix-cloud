@@ -167,6 +167,28 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 .mt72 { margin-top: 72px; }
 .tbl-l { font-size: 32px; }
 
+/* result panels */
+.res { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.stats { display: flex; gap: 20px; }
+.stat { flex: 1; background: #ECEDF4; border-radius: 16px; padding: 20px 24px; }
+.stat.hi { background: #FFC83D; }
+.sn { font-size: 64px; line-height: 1; font-weight: 800; font-stretch: 68%; color: #17183B; }
+.sl { font-size: 24px; line-height: 1.25; color: #17183B; margin-top: 8px; }
+.cap { font-size: 24px; line-height: 1.3; color: #5E6283; }
+.chart { position: relative; }
+.chart svg { position: absolute; }
+.ax { position: absolute; font-size: 24px; line-height: 1; color: #5E6283; }
+.take { font-size: 28px; line-height: 1.35; color: #17183B; }
+.bars { display: flex; flex-direction: column; gap: 22px; margin: 8px 0; }
+.brow { display: flex; align-items: center; gap: 24px; }
+.bl { width: 200px; font-size: 30px; line-height: 1.2; font-weight: 700; color: #17183B; }
+.bt { flex: 1; height: 72px; background: #ECEDF4; border-radius: 12px; }
+.bf { height: 100%; border-radius: 12px; background: #17183B; }
+.bf.hi { background: #FFC83D; }
+.bv { width: 290px; font-size: 26px; line-height: 1.3; color: #17183B; }
+.tbl.rt { font-size: 30px; }
+.tbl.rt td:not(:first-child), .tbl.rt th { text-align: left; }
+
 .pg::after { content: attr(data-n) }
 </style>
 </head>
@@ -408,9 +430,20 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 <li><b>Watch:</b> p95 latency, failures, RPS, CPU</li>
 </ul>
 </div>
-<div class="empty"><p class="et">Results</p></div>
+<!--res:e1-->
+<div class="res">
+<div class="stats">
+<div class="stat"><p class="sn">200</p><p class="sl">users at the knee with 2 nodes</p></div>
+<div class="stat hi"><p class="sn">300–400</p><p class="sl">users at the knee with 6 nodes</p></div>
+<div class="stat"><p class="sn">0</p><p class="sl">seats sold twice</p></div>
 </div>
-<aside>E1 kapasite testi. Yükü her dakika 100 kullanıcı artırarak 1200'e çıkarıyoruz ve p95 latency'nin ya da hata oranının nerede yukarı kırıldığına bakıyoruz. O nokta kapasite, buna C diyelim. Bu test ilk darboğazı da gösteriyor: bir servisin CPU'su, 6 node sınırındaki node pool ya da data VM. Sonraki sabit yük deneyleri bu noktanın altında, 150 kullanıcıyla koşuyor; yani sistem yük altında ama çökmüyor. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+<p class="cap">p95 response time by number of users · 6 nodes, two runs · shaded: the knee</p>
+<div class="chart" style="height:294px"><svg width="820" height="250" viewBox="0 0 820 250" style="left:90px; top:0" aria-hidden="true"><rect x="149" y="0" width="75" height="250" fill="#FFC83D" opacity="0.55"/><line x1="0" x2="820" y1="250" y2="250" stroke="#DADCE8" stroke-width="2"/><line x1="0" x2="820" y1="188" y2="188" stroke="#DADCE8" stroke-width="2"/><line x1="0" x2="820" y1="125" y2="125" stroke="#DADCE8" stroke-width="2"/><line x1="0" x2="820" y1="62" y2="62" stroke="#DADCE8" stroke-width="2"/><line x1="0" x2="820" y1="0" y2="0" stroke="#DADCE8" stroke-width="2"/><polyline points="0.0,249.4 74.5,248.6 149.1,245.6 223.6,244.3 298.2,226.2 372.7,200.9 447.3,168.8 521.8,150.0 596.4,118.8 670.9,90.6 745.5,56.2 820.0,25.0" fill="none" stroke="#17183B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 12" opacity="0.75"/><polyline points="0.0,249.4 74.5,248.5 149.1,244.6 223.6,225.0 298.2,191.9 372.7,206.2 447.3,181.2 521.8,162.5 596.4,137.5 670.9,125.0 745.5,87.5 820.0,68.8" fill="none" stroke="#17183B" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><p class="ax" style="left:0; width:74px; text-align:right; top:238px">0 s</p><p class="ax" style="left:0; width:74px; text-align:right; top:176px">10 s</p><p class="ax" style="left:0; width:74px; text-align:right; top:113px">20 s</p><p class="ax" style="left:0; width:74px; text-align:right; top:50px">30 s</p><p class="ax" style="left:0; width:74px; text-align:right; top:-12px">40 s</p><p class="ax" style="left:115px; width:100px; text-align:center; top:262px">200</p><p class="ax" style="left:264px; width:100px; text-align:center; top:262px">400</p><p class="ax" style="left:413px; width:100px; text-align:center; top:262px">600</p><p class="ax" style="left:562px; width:100px; text-align:center; top:262px">800</p><p class="ax" style="left:711px; width:100px; text-align:center; top:262px">1000</p><p class="ax" style="left:860px; width:100px; text-align:center; top:262px">1200</p></div>
+<p class="take"><b>First limit:</b> auth and booking CPU. Both reach 8 pods and the 6 nodes are full.</p>
+</div>
+<!--/res:e1-->
+</div>
+<aside>E1 kapasite testi. Yükü her dakika 100 kullanıcı artırarak 1200'e çıkarıyoruz ve p95 latency'nin ya da hata oranının nerede yukarı kırıldığına bakıyoruz. O nokta kapasite, buna C diyelim. Bu test ilk darboğazı da gösteriyor: bir servisin CPU'su, 6 node sınırındaki node pool ya da data VM. Sonraki sabit yük deneyleri bu noktanın altında, 200 ve 100 kullanıcıyla koşuyor; yani sistem yük altında ama çökmüyor. Sonuç: 6 node'lu düzende iki koşu yaptık. p95, 300 kullanıcıya kadar iki koşuda da 1 saniyenin altında. İlk koşuda 400 kullanıcıda 4 saniyeye çıktı, ikincide 400'de hâlâ 0,9 saniyeydi ve 500'de 3,8 saniyeye çıktı. Yani diz 300 ile 400 kullanıcı arasında; o noktada sistem saniyede yaklaşık 145 ile 190 istek karşılıyor. İlk dolan kaynak auth ve booking'in CPU'su: ikisi de 8 pod tavanına ulaştı ve altı node'un CPU'su doldu. data VM'in CPU'su en fazla yüzde 27, yani veritabanı darboğaz değil. Eski 2 node'lu düzende diz yaklaşık 200 kullanıcıdaydı. Hiçbir koşuda koltuk iki kez satılmadı. Kaynak: loadtest/results/E1 altındaki n6-run1 ve n6-run2; diz, her kullanıcı adımının medyan p95'inden okundu.</aside>
 </section>
 <section data-n="16" id="e6" class="pg" data-transition="fade">
 <div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E6: Function Scaling</h2></div>
@@ -423,9 +456,19 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 <li><b>Watch:</b> purchase-to-PDF time, Pub/Sub backlog</li>
 </ul>
 </div>
-<div class="empty"><p class="et">Results</p></div>
+<!--res:e6-->
+<div class="res">
+<p class="cap">Time from purchase to ticket, median · runs with the nodes already up, two per setting</p>
+<div class="bars">
+<div class="brow"><p class="bl">1 instance</p><div class="bt"><div class="bf" style="width:100%"></div></div><p class="bv"><b>8.7–12.2 s</b><br>p95 33 to over 60 s</p></div>
+<div class="brow"><p class="bl">5 instances</p><div class="bt"><div class="bf hi" style="width:14%"></div></div><p class="bv"><b>1.4–1.5 s</b><br>p95 3.5–6.3 s</p></div>
+<div class="brow"><p class="bl">20 instances</p><div class="bt"><div class="bf" style="width:16%"></div></div><p class="bv"><b>1.4–1.9 s</b><br>p95 8.1–8.6 s</p></div>
 </div>
-<aside>E6 serverless kısma bakıyor. Flash sale'de 1.000 koltuğun tamamı saniyeler içinde satılıyor, dolayısıyla Pub/Sub'a bir anda çok sayıda booking.confirmed event'i geliyor. ticket-pdf function'ını 1, 5 ve 20 instance ile sınırlıyoruz ve alıcının PDF için ne kadar beklediğini, Pub/Sub backlog'unun ne kadar büyüdüğünü ve en eski mesajın ne kadar yaşlandığını ölçüyoruz. Test ettiğimiz beklenti: tek instance ile kuyruk yükü emiyor, biletler geç geliyor ama hiçbiri kaybolmuyor; daha fazla instance kuyruğu daha hızlı boşaltıyor. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+<p class="take"><b>5 instances are enough.</b> 20 is no faster. With 1 the queue backs up: up to 77 events wait, the oldest for 100 s.</p>
+</div>
+<!--/res:e6-->
+</div>
+<aside>E6 serverless kısma bakıyor. Flash sale'de 1.000 koltuğun tamamı saniyeler içinde satılıyor, dolayısıyla Pub/Sub'a bir anda çok sayıda booking.confirmed event'i geliyor. ticket-pdf function'ını 1, 5 ve 20 instance ile sınırlıyoruz ve alıcının PDF için ne kadar beklediğini, Pub/Sub backlog'unun ne kadar büyüdüğünü ve en eski mesajın ne kadar yaşlandığını ölçüyoruz. Test ettiğimiz beklenti: tek instance ile kuyruk yükü emiyor, biletler geç geliyor ama hiçbiri kaybolmuyor; daha fazla instance kuyruğu daha hızlı boşaltıyor. Sonuç: grafikte node'ların hazır olduğu koşular var, her ayar için iki tane. Tek instance ile biletin medyan gelme süresi 8,7 ile 12,2 saniye; p95 33 saniye ve ikinci koşuda Locust'un 60 saniyelik bekleme sınırına dayandı, o koşuda 386 biletin 56'sı 60 saniyede gelmedi. Kuyruk birikiyor: Pub/Sub'da en fazla 77 mesaj bekledi, en eskisi 100 saniye. 5 instance ile medyan 1,4 ile 1,5 saniye, p95 3,5 ile 6,3 saniye. 20 instance ile medyan 1,4 ile 1,9 saniye, p95 8 saniye civarı; yani 5'ten 20'ye çıkmak bir şey kazandırmadı. Tek node ile soğuk başlayan iki koşuyu karşılaştırmaya katmadık, çünkü onlarda uygulamanın kendisi de yavaştı. Hiçbir koşuda koltuk iki kez satılmadı. Kaynak: loadtest/results/E6 altındaki e2e dosyaları ve monitoring.csv.</aside>
 </section>
 <section data-n="17" id="e2" class="pg" data-transition="fade">
 <div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E2: HPA Target</h2></div>
@@ -434,13 +477,24 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 <p class="q">What does a lower CPU target buy in latency, and what does it cost in pods?</p>
 <ul class="pts-s">
 <li><b>Change:</b> HPA CPU target 50%, 70%, 90%</li>
-<li><b>Load:</b> steady for 10 minutes at 150 users, below the knee from E1</li>
+<li><b>Load:</b> steady for 10 minutes at 100 users, below the knee from E1</li>
 <li><b>Watch:</b> p95 latency, replicas over time</li>
 </ul>
 </div>
-<div class="empty"><p class="et">Results</p></div>
+<!--res:e2-->
+<div class="res">
+<p class="cap">Pods used over 10 minutes at 100 users (pod-seconds, mean of two runs) and p95 of all requests</p>
+<div class="bars">
+<div class="brow"><p class="bl">target 50%</p><div class="bt"><div class="bf" style="width:100%"></div></div><p class="bv"><b>7,300 pod-s</b><br>p95 0.14–0.16 s</p></div>
+<div class="brow"><p class="bl">target 70%</p><div class="bt"><div class="bf hi" style="width:70%"></div></div><p class="bv"><b>5,100 pod-s</b><br>p95 0.15–0.16 s</p></div>
+<div class="brow"><p class="bl">target 90%</p><div class="bt"><div class="bf" style="width:56%"></div></div><p class="bv"><b>4,100 pod-s</b><br>p95 0.22–0.24 s</p></div>
 </div>
-<aside>E2 klasik autoscaling ödünleşimi. Yüzde 50 gibi düşük bir CPU hedefi pod'ları erken ekliyor; latency düşük kalmalı ama daha fazla pod kullanılıyor. Yüzde 90 gibi yüksek bir hedef daha ucuz ama geç tepki veriyor. Aynı sabit yükü, 150 kullanıcıyı, yüzde 50, 70 ve 90 ile çalıştırıp p95 latency'yi, maliyeti temsil eden pod-saniye ile karşılaştırıyoruz. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+<p class="take"><b>70% is the balance.</b> 50% uses 42% more pod-seconds for no faster p95. 90% saves 21%, and p95 rises by about 50%.</p>
+<p class="cap">At 200 users booking sat at its cap of 8 pods with every target, so the comparison was run at 100.</p>
+</div>
+<!--/res:e2-->
+</div>
+<aside>E2 klasik autoscaling ödünleşimi. Yüzde 50 gibi düşük bir CPU hedefi pod'ları erken ekliyor; latency düşük kalmalı ama daha fazla pod kullanılıyor. Yüzde 90 gibi yüksek bir hedef daha ucuz ama geç tepki veriyor. Aynı sabit yükü yüzde 50, 70 ve 90 ile çalıştırıp p95 latency'yi, maliyeti temsil eden pod-saniye ile karşılaştırıyoruz. Sonuç: önce 200 kullanıcıyla koştuk, ama booking üç hedefte de 8 pod tavanına dayandı ve hedefin etkisi görünmedi; bu yüzden karşılaştırmayı 100 kullanıcıda yaptık. Yüzde 70'te 10 dakikada ortalama yaklaşık 5.100 pod-saniye harcandı ve p95 0,15–0,16 saniye. Yüzde 50 yüzde 42 daha fazla pod-saniye harcadı ama p95 daha iyi değil: 0,14–0,16 saniye. Yüzde 90 yüzde 21 daha az pod-saniye harcadı ama p95 yaklaşık yarı yarıya arttı: 0,22–0,24 saniye. Yani yüzde 70 iyi bir denge. p95, locust_stats.csv'de tüm isteklerin değeri; pod-saniye, metrics.csv'deki HPA replica sayılarının zamana göre toplamı. Kaynak: loadtest/results/E2 altındaki u100 koşuları.</aside>
 </section>
 <section data-n="18" id="e7" class="pg" data-transition="fade">
 <div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>Test E7: Monolith vs Microservices</h2></div>
@@ -449,23 +503,34 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 <p class="q">Under the same load, which one uses less CPU, and which one is faster?</p>
 <ul class="pts-s">
 <li><b>Change:</b> three services, or the same code as one monolith</li>
-<li><b>Load:</b> the same steady load as E2</li>
-<li><b>Watch:</b> total CPU, pod count, p95 latency</li>
+<li><b>Load:</b> steady for 10 minutes at 200 users</li>
+<li><b>Watch:</b> total CPU, p95 latency per endpoint</li>
 </ul>
 </div>
-<div class="empty"><p class="et">Results</p></div>
+<!--res:e7-->
+<div class="res">
+<p class="cap">200 users, steady for 10 minutes, two runs each · microservices: the E2 runs at 70%</p>
+<table class="tbl rt">
+<tr class="tbl-head"><th style="width:40%"></th><th style="width:30%">Monolith</th><th style="width:30%">Microservices</th></tr>
+<tr><td>p95, all requests</td><td><b>0.46–0.54 s</b></td><td>0.62–0.82 s</td></tr>
+<tr><td>CPU used, average</td><td><b>3.3 cores</b></td><td>3.9 cores</td></tr>
+<tr><td>p95, event list</td><td>260–330 ms</td><td><b>37–45 ms</b></td></tr>
+</table>
+<p class="take"><b>The monolith is a little faster and lighter overall.</b> Microservices keep event-list reads 6–9× faster: catalog runs in its own pods.</p>
 </div>
-<aside>E7 aynı kodla iki mimariyi karşılaştırıyor. Uygulama üç microservice olarak da, aynı router'ları mount eden tek bir monolith process olarak da çalışabiliyor; bir Terraform değişkeni gateway'i değiştiriyor ve ayrı bir kustomize overlay'i deploy ediyor. Aynı sabit yük altında toplam CPU'yu, pod sayısını, p95 latency'yi ve HPA'nın tepkisini karşılaştırıyoruz. İlginç soru, bağımsız ölçeklemenin karşılığını verip vermediği: microservice'lerde yalnızca yoğun olan servis pod alıyor, monolith ise her şeyi birlikte ölçekliyor. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+<!--/res:e7-->
+</div>
+<aside>E7 aynı kodla iki mimariyi karşılaştırıyor. Uygulama üç microservice olarak da, aynı router'ları mount eden tek bir monolith process olarak da çalışabiliyor; bir Terraform değişkeni gateway'i değiştiriyor ve ayrı bir kustomize overlay'i deploy ediyor. Aynı sabit yük altında toplam CPU'yu, pod sayısını, p95 latency'yi ve HPA'nın tepkisini karşılaştırıyoruz. İlginç soru, bağımsız ölçeklemenin karşılığını verip vermediği: microservice'lerde yalnızca yoğun olan servis pod alıyor, monolith ise her şeyi birlikte ölçekliyor. Sonuç: 200 kullanıcı, 10 dakika sabit yük, ikişer koşu; mikroservis tarafı E2'nin yüzde 70 koşuları. Tüm isteklerin p95'i monolith'te 0,46–0,54 saniye, mikroservislerde 0,62–0,82 saniye. Ortalama CPU monolith'te 3,3, mikroservislerde 3,9 çekirdek. Pod sayısını karşılaştırmıyoruz, çünkü monolith pod'u 1 çekirdek, mikroservis pod'ları 0,2 ile 0,4 çekirdek istiyor; istenen CPU'nun zaman içindeki toplamı ikisinde de yakın, yaklaşık 2.900'e karşı 3.100 çekirdek-saniye. Buna karşılık etkinlik listesi okumaları monolith'te 6 ile 9 kat yavaş: p95 260–330 milisaniyeye karşı 37–45 milisaniye. Bizim yorumumuz: monolith'te bu okumalar bcrypt ve satın alma işleriyle aynı process'i paylaşıyor, mikroservislerde catalog kendi pod'larında. Yani monolith toplamda biraz daha hızlı ve ucuz, mikroservisler ise hafif istekleri ağır işlerden yalıtıyor. monolith-run1 deploy'dan hemen sonra login'de hata verdiği için atıldı. Kaynak: loadtest/results/E7 ve E2, locust_stats.csv ve metrics.csv.</aside>
 </section>
 <section data-n="19" id="extra" class="pg" data-transition="fade">
 <div class="head"><img src="assets/locust.png" alt="Locust logo"><h2>More Tests: E3, E4, E8</h2></div>
 <table class="tbl tbl-l">
-<tr class="tbl-head"><th style="width:22%">Test</th><th style="width:26%">We change</th><th style="width:34%">Question</th><th style="width:18%">Result</th></tr>
-<tr><td>E3 · Cold or warm start</td><td>1 or 2 nodes ready when the sale opens</td><td>How long do users see errors while a node is added?</td><td></td></tr>
-<tr><td>E4 · Catalog cache</td><td>Redis cache on or off</td><td>How do latency and the VM’s CPU change?</td><td></td></tr>
-<tr><td>E8 · Readiness probes</td><td>Probes on or off</td><td>How many requests fail while new pods start?</td><td></td></tr>
+<tr class="tbl-head"><th style="width:19%">Test</th><th style="width:22%">We change</th><th style="width:29%">Question</th><th style="width:30%">Result</th></tr>
+<tr><td>E3 · Cold or warm start</td><td>1 or 2 nodes ready when the sale opens</td><td>How long do users see errors while a node is added?</td><td><!--res:e3-->Starting on 1 node: 13.5% of requests failed in the first 2 minutes, and the third node came after 154 s (one run)<!--/res:e3--></td></tr>
+<tr><td>E4 · Catalog cache</td><td>Redis cache on or off</td><td>How do latency and the VM’s CPU change?</td><td><!--res:e4-->Event list p95 84–89 ms instead of 37–45 ms; data-vm CPU 38–41% instead of 16–17%<!--/res:e4--></td></tr>
+<tr><td>E8 · Readiness probes</td><td>Probes on or off</td><td>How many requests fail while new pods start?</td><td><!--res:e8-->457 and 999 bad-gateway errors without probes, 22 and 130 with; the total failure rate is about the same<!--/res:e8--></td></tr>
 </table>
-<aside>Her biri tek bir şeyi değiştiren üç küçük deney. E3: flash sale anında ikinci node'un zaten hazır olması fark ediyor mu? Cold start'ta tek node var ve pod'lar beklerken Cluster Autoscaler'ın bir node daha eklemesi gerekiyor; warm start'ta iki node hazır. E4: Redis catalog cache'ini kapatıyoruz, böylece her catalog okuması Postgres'e gidiyor; latency'ye ve data VM'in CPU'suna bakıyoruz. E8: startup ve readiness probe'larını kaldırıyoruz, böylece yeni pod'lar container başlar başlamaz, henüz cevap veremeden trafik alıyor; scale-up sırasındaki başarısız istekleri sayıyoruz. [Sonuçlar: koşulardan sonra doldurulacak.]</aside>
+<aside>Her biri tek bir şeyi değiştiren üç küçük deney. E3: flash sale anında ikinci node'un zaten hazır olması fark ediyor mu? Cold start'ta tek node var ve pod'lar beklerken Cluster Autoscaler'ın bir node daha eklemesi gerekiyor; warm start'ta iki node hazır. E4: Redis catalog cache'ini kapatıyoruz, böylece her catalog okuması Postgres'e gidiyor; latency'ye ve data VM'in CPU'suna bakıyoruz. E8: startup ve readiness probe'larını kaldırıyoruz, böylece yeni pod'lar container başlar başlamaz, henüz cevap veremeden trafik alıyor; scale-up sırasındaki başarısız istekleri sayıyoruz. Sonuçlar. E3: yalnızca ilk soğuk koşu gerçekten tek node ile başladı; ilk 2 dakikada isteklerin yüzde 13,5'i hata verdi ve üçüncü node 154 saniye sonra geldi. İki node ile başlayan iki koşu ise yüzde 1,0 ve yüzde 10,5 hata verdi; sonuçlar bu kadar dağınıkken tek node ile iki node'u birbirinden ayıramıyoruz. Hataların çoğu 60 saniyelik zaman aşımına takılan istekler. E4: cache kapalıyken etkinlik listesinin p95'i 84–89 milisaniye, açıkken 37–45; data VM'in CPU'su yüzde 16–17'den 38–41'e çıktı. Yani cache veritabanı yükünün büyük kısmını üstleniyor. E8: probe'lar kapalıyken gateway 457 ve 999 kez 502 döndü, açıkken 22 ve 130. Toplam hata oranı ise aşağı yukarı aynı; bizim yorumumuz, 6 node hazırken başlayan koşularda yük gelmeden önce pod'ların çoğunun zaten hazır olduğu. Kaynak: loadtest/results/E3, E4, E8; karşılaştırma için E2'nin yüzde 70 ve E6'nın max5 koşuları.</aside>
 </section>
 <section data-n="20" id="cost" class="pg" data-transition="fade">
 <div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Cost Analysis</h2></div>

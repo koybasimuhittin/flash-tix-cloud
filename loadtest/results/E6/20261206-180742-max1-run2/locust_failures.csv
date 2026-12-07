@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/api/auth/login,CatchResponseError('login 500'),140,2026-12-06T15:12:36Z,2026-12-06T15:13:00Z
+POST,/api/auth/register,"RetriesExceeded('http://136.80.194.179/api/auth/register', 0, original=timed out)",24,2026-12-06T15:13:03Z,2026-12-06T15:13:09Z
+POST,/api/auth/register,LocustBadStatusCode(code=502),9,2026-12-06T15:12:25Z,2026-12-06T15:12:36Z
+POST,/api/auth/login,LocustBadStatusCode(code=502),10,2026-12-06T15:12:18Z,2026-12-06T15:12:36Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),1,2026-12-06T15:12:39Z,2026-12-06T15:12:39Z
+POST,/api/auth/register,LocustBadStatusCode(code=500),9,2026-12-06T15:12:43Z,2026-12-06T15:13:02Z
+POST,/api/auth/login,CatchResponseError('login 0'),41,2026-12-06T15:13:01Z,2026-12-06T15:13:04Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),1,2026-12-06T15:12:38Z,2026-12-06T15:12:38Z

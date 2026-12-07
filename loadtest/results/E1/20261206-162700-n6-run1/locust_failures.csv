@@ -1,0 +1,9 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+GET,/api/booking/{id}/ticket,"ConnectionResetError(104, 'Connection reset by peer')",1,2026-12-06T13:37:46Z,2026-12-06T13:37:46Z
+GET,/api/booking/events/{id}/availability,LocustBadStatusCode(code=500),117,2026-12-06T13:40:05Z,2026-12-06T13:43:46Z
+GET,/api/booking/events/{id}/availability,"ConnectionResetError(104, 'Connection reset by peer')",20,2026-12-06T13:37:45Z,2026-12-06T13:37:47Z
+POST,/api/booking/purchase,CatchResponseError('purchase 500'),13,2026-12-06T13:40:11Z,2026-12-06T13:43:52Z
+POST,/api/booking/purchase,CatchResponseError('purchase 0'),2,2026-12-06T13:37:45Z,2026-12-06T13:37:47Z
+POST,/api/booking/holds,CatchResponseError('hold 503'),420,2026-12-06T13:35:20Z,2026-12-06T13:44:12Z
+POST,/api/booking/holds,CatchResponseError('hold 500'),2,2026-12-06T13:41:07Z,2026-12-06T13:41:21Z
+POST,/api/booking/purchase,CatchResponseError('purchase 503'),276,2026-12-06T13:35:20Z,2026-12-06T13:44:12Z

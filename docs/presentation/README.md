@@ -6,4 +6,4 @@
 - `#7` at the end of the address opens slide 7.
 - To get a PDF, print the page from the browser (one slide per page).
 
-The result frames of the experiment slides and the actual spend are still empty; they are filled in after the runs.
+Every experiment slide shows its results (sources: `loadtest/results/E1` to `E8`; the E2, E3, E4, E7 and E8 folders come with PR #41). Only the actual spend is still empty.
