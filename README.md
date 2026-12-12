@@ -2,6 +2,10 @@
 
 A flash-sale event-ticketing system. When sales open, many buyers hit the same event's seats at the same moment: FlashTix holds seats atomically, never sells a seat twice, and generates PDF tickets in the background.
 
+**Demo video (1:42):** [youtube.com/watch?v=unoHUmfSvmU](https://www.youtube.com/watch?v=unoHUmfSvmU). It shows FlashTix running on Google Cloud: a purchase on the site, the GKE workloads, the `ticket-pdf` function's log and the ticket in Cloud Storage.
+
+**Term project report:** [`docs/report.pdf`](docs/report.pdf) covers the architecture, deployment, the eight Locust experiments with their results, and the cost.
+
 - **Three FastAPI services:** `auth` (accounts, JWT), `catalog` (events, seat layouts, Redis cache), `booking` (seat holds in Redis via Lua scripts, purchases, tickets).
 - **nginx gateway:** one entry point, per-user rate limit, request ids.
 - **React frontend.**
@@ -82,6 +86,7 @@ infra/      postgres init script, terraform/ (all of Google Cloud), k8s/ (kustom
 functions/  ticket_pdf, daily_report (Cloud Functions gen2)
 loadtest/   Locust users, shapes, experiment runner, charts, results/
 scripts/    seed, smoke, oversell, checks, gcp-setup.sh (one-time cloud wizard)
+docs/       report.pdf, cloud runbook, experiments guide, presentation
 ```
 
 
