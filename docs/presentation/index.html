@@ -650,6 +650,7 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 <ul class="pts-s">
 <li>Trial credit: <b>$300</b></li>
 <li>Our own ceiling: <b>$120</b></li>
+<li>Actually spent, 27 Sep to 12 Dec: <b>about $25</b> (TRY 1,273.65), all of it covered by the credit</li>
 </ul>
 </div>
 <div class="col">
@@ -662,9 +663,26 @@ p { margin: 0; font-size: 28px; line-height: 1.4; }
 </div>
 </div>
 <p class="say">The biggest saving is not running at all: the stack is down between sessions, so we pay only for the hours we test.</p>
-<aside>Proje 300 dolarlık deneme kredisinin içinde kalmak zorunda. Hesabı daha fazla vCPU için tam hesaba çevirdik; bu yüzden krediyi aşan ya da kredi bittikten sonraki her harcama karta yansıyor. Kendimize 120 dolarlık daha düşük bir tavan koyduk; bu yüzde 40 uyarısına denk geliyor. Maliyeti üç şey düşük tutuyor. Birincisi, budget alert'leri diğer tüm kaynaklardan önce oluşturuldu. İkincisi, stack oturumlar arasında kapalı: tek bir komut VM'i durduruyor, node'ları sıfıra indiriyor ve load balancer'ı kaldırıyor; geriye yalnızca diskler ve saklanan dosyalar kalıyor. Açıkken boşta saati yaklaşık 0,18 dolar, yük testinin tepesinde altı node ve Locust VM ile yaklaşık 0,55 dolar; ikisi de liste fiyatından tahmin. Üçüncüsü, boştaki tasarım bilerek küçük: tek node, zonal cluster, e2 makineler, Locust için Spot VM, servis başına değil tek bir L4 load balancer, Postgres ve Redis tek VM'de.</aside>
+<aside>Proje 300 dolarlık deneme kredisinin içinde kalmak zorunda. Hesabı daha fazla vCPU için tam hesaba çevirdik; bu yüzden krediyi aşan ya da kredi bittikten sonraki her harcama karta yansıyor. Kendimize 120 dolarlık daha düşük bir tavan koyduk; bu yüzde 40 uyarısına denk geliyor. Gerçek harcama, 27 Eylül ile 12 Aralık arasında 1.273,65 TL, yani yaklaşık 25 dolar; tamamını kredi karşıladı ve karta hiçbir şey yansımadı. Bu rakam Cloud Billing raporundan, proje filtresiyle alındı; en büyük kalemler GKE'nin cluster ücreti ve VM'ler. Maliyeti üç şey düşük tutuyor. Birincisi, budget alert'leri diğer tüm kaynaklardan önce oluşturuldu. İkincisi, stack oturumlar arasında kapalı: tek bir komut VM'i durduruyor, node'ları sıfıra indiriyor ve load balancer'ı kaldırıyor; geriye yalnızca diskler ve saklanan dosyalar kalıyor. Açıkken boşta saati yaklaşık 0,18 dolar, yük testinin tepesinde altı node ve Locust VM ile yaklaşık 0,55 dolar; ikisi de liste fiyatından tahmin. Üçüncüsü, boştaki tasarım bilerek küçük: tek node, zonal cluster, e2 makineler, Locust için Spot VM, servis başına değil tek bir L4 load balancer, Postgres ve Redis tek VM'de.</aside>
 </section>
-<section data-n="24" id="close" class="cover">
+<section data-n="24" id="monthly" class="pg" data-transition="fade">
+<div class="head"><img src="assets/gcloud.png" alt="Google Cloud logo"><h2>Monthly Cost by Users</h2></div>
+<div class="res">
+<p class="cap">Estimate from list prices · one sale a day (30 a month), each keeping the cluster busy for 1.5 hours · about 20 users and 1 node the rest of the time · 0.5 requests/s per user (measured in E1 and E2)</p>
+<table class="tbl rt">
+<tr class="tbl-head"><th style="width:30%">Users at the same time during a sale</th><th style="width:17%">Nodes during a sale</th><th style="width:17%">Nodes, per month</th><th style="width:16%">Fixed, per month</th><th style="width:20%">Total, per month</th></tr>
+<tr><td>No sales (reference)</td><td>1</td><td>$49</td><td>$80</td><td><b>≈ $129</b></td></tr>
+<tr><td>200</td><td>5</td><td>$61</td><td>$80</td><td><b>≈ $141</b></td></tr>
+<tr><td>400</td><td>6</td><td>$64</td><td>$80</td><td><b>≈ $144</b></td></tr>
+<tr><td>1,000 (extrapolated, not run)</td><td>≈ 15</td><td>$91</td><td>$80–130</td><td><b>≈ $171–221</b></td></tr>
+</table>
+<p class="cap">Nodes during a sale: from the pods' CPU requests in E2 (200 users) and E1 (400 users) · fixed: data-vm, load balancer, GKE endpoint, Cloud NAT</p>
+<p class="take"><b>Five times more buyers at a sale adds only about $30 a month.</b> The extra nodes exist for 45 hours, not 730; most of the bill is the part that is always on.</p>
+</div>
+<p class="say">Autoscaling makes the busy hour cheap. To lower the bill, make the always-on part cheaper, not the peak.</p>
+<aside>Hocanın sorusu: kaç kullanıcıda aylık ne kadar? Bilet sitesi sadece satış açıldığında yoğun, gerisi sakin. Varsayımlarımız bizim, ölçüm değil: her gün bir satış, ayda 30; her satış cluster'ı 1,5 saat meşgul ediyor, yani ikinci node 15 dakika önce açılıyor, 1 saat satış, sonra 15 dakikada ekstra node'lar kapanıyor. Satış dışında aynı anda yaklaşık 20 kişi var ve tek node yetiyor. Kullanıcı başına saniyede yaklaşık 0,5 istek; bu E1 ve E2'de ölçüldü. Satış sırasında 200 kullanıcı 5 node istiyor, 400 kullanıcı 6 node; ikisi de testlerden. Bir e2-standard-2 node saatte 0,067 dolar. Sabit kısım ayda yaklaşık 80 dolar: data-vm 49, load balancer 18, GKE endpoint 7, Cloud NAT 5. Sonuç: 200 kullanıcıda ayda yaklaşık 141, 400'de 144 dolar. 1.000 kullanıcı satırı ekstrapolasyon, koşmadık; daha büyük bir veritabanı VM'i gerekebileceği için 171 ile 221 dolar arası verdik. Ana mesaj: yoğun saat ucuz, çünkü ekstra node'lar ayda 45 saat var; faturanın çoğu hep açık olan kısım.</aside>
+</section>
+<section data-n="25" id="close" class="cover">
 <div class="cover-wrap">
 <div class="center">
 <div class="logos">
