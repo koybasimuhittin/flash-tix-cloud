@@ -1,6 +1,6 @@
 # Presentation
 
-`index.html` is the project presentation (21 slides). It is one self-contained file plus the logos in `assets/`.
+`index.html` is the project presentation (24 slides). It is one self-contained file plus the logos in `assets/`.
 
 - Open `index.html` in a browser. Move with the arrow keys or by clicking; `N` shows the speaker notes (Turkish).
 - `#7` at the end of the address opens slide 7.
